@@ -1,5 +1,46 @@
 package me.alfie.immersiveenchanting.compat.ench_desc;
-//? if 1.21.1 {
+//? if >=26.1 {
+
+/*import net.darkhax.enchdesc.common.impl.Config;
+import net.darkhax.enchdesc.common.impl.EnchantmentDescriptionsMod;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+
+/^*
+ * Enchantment Descriptions' config, which the mod exposes on this version.
+ ^/
+public final class EnchDescConfig {
+
+    private static Config config() {
+        return EnchantmentDescriptionsMod.config;
+    }
+
+    public static boolean enabled() {
+        return config().enabled;
+    }
+
+    public static boolean onlyOnBooks() {
+        return config().only_on_books;
+    }
+
+    public static boolean onlyInEnchantingTable() {
+        return config().only_in_enchanting_table;
+    }
+
+    public static Style style() {
+        return config().style;
+    }
+
+    /^* @return the hint shown in place of the description until the keybind is held ^/
+    public static Component activateText() {
+        return config().activate_text;
+    }
+
+    public static boolean isKeybindConditionMet() {
+        return EnchantmentDescriptionsMod.isKeybindConditionMet();
+    }
+}
+*///?} elif 1.21.1 {
 
 /*import me.alfie.immersiveenchanting.compat.ench_desc.mixin.EnchdescModAccessor;
 import net.darkhax.enchdesc.common.impl.Config;

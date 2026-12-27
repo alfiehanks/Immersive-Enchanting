@@ -1,5 +1,4 @@
 package me.alfie.immersiveenchanting.compat.jei;
-//? if <26.1 {
 
 import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
@@ -23,7 +22,11 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +34,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCosts> {
+    //? if >=26.1 {
+    /*private static final RecipeIngredientRole CATALYST = RecipeIngredientRole.CRAFTING_STATION;
+    *///?} else {
+    private static final RecipeIngredientRole CATALYST = RecipeIngredientRole.CATALYST;
+    //?}
+
     private final IGuiHelper guiHelper;
 
     private static final int START_Y = 16;
@@ -81,8 +90,8 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
         ItemStack book = new ItemStack(ModItems.ANCIENT_BOOK.get());
         EnchantmentUtil.setStoredEnchantment(book, jeiCost.enchantmentHolder());
 
-        builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST).addItemStack(book);
-        builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST).addItemStack(new ItemStack(Items.ENCHANTING_TABLE));
+        builder.addInvisibleIngredients(CATALYST).addItemStack(book);
+        builder.addInvisibleIngredients(CATALYST).addItemStack(new ItemStack(Items.ENCHANTING_TABLE));
     }
 
     @Override
@@ -96,35 +105,42 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
     }
 
     @Override
+    //? if >=26.1 {
+    /*public void draw(JeiEnchantmentCosts recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+    *///?} else {
     public void draw(JeiEnchantmentCosts recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    //?}
         //Using AlfinoLib
         GuiGraphicsX gx = new GuiGraphicsX(guiGraphics);
         MousePos mousePos = new MousePos((int) mouseX, (int) mouseY);
 
         //Draw background
-        gx.graphics().setColor(0.4f, 0.4f, 0.4f, 1);
+        //Darkened, so the slots and text stand out
+        final int tint = 0xFF666666;
         for (int x = 0; x < getWidth()/Sprite.BACKGROUND_TILE.width(); x++) {
             for (int y = 0; y < getHeight()/Sprite.BACKGROUND_TILE.height(); y++) {
-                GuiGraphicsApi.blit(gx,
+                GuiGraphicsApi.blitTinted(gx,
                         Sprite.BACKGROUND_TILE.id(),
                         x * Sprite.BACKGROUND_TILE.width(),
                         y * Sprite.BACKGROUND_TILE.height(),
-                        Sprite.BACKGROUND_TILE.width(), Sprite.BACKGROUND_TILE.height());
+                        Sprite.BACKGROUND_TILE.width(), Sprite.BACKGROUND_TILE.height(),
+                        tint);
             }
         }
 
-        GuiGraphicsApi.blit(gx, Sprite.ENCHANTING_TABLE_TOP.id(),
+        GuiGraphicsApi.blitTinted(gx, Sprite.ENCHANTING_TABLE_TOP.id(),
                 getWidth()/2-Sprite.ENCHANTING_TABLE_TOP.width()/2,
                 getHeight()/2-Sprite.ENCHANTING_TABLE_TOP.height()/2,
                 Sprite.ENCHANTING_TABLE_TOP.width(),
-                Sprite.ENCHANTING_TABLE_TOP.height());
+                Sprite.ENCHANTING_TABLE_TOP.height(),
+                tint);
 
-        GuiGraphicsApi.blit(gx, Sprite.BOOK_OPEN.id(),
+        GuiGraphicsApi.blitTinted(gx, Sprite.BOOK_OPEN.id(),
                 getWidth()/2-Sprite.BOOK_OPEN.width()/2,
                 getHeight()/2-Sprite.BOOK_OPEN.height()/2,
                 Sprite.BOOK_OPEN.width(),
-                Sprite.BOOK_OPEN.height());
-        gx.graphics().setColor(1,1,1,1);
+                Sprite.BOOK_OPEN.height(),
+                tint);
 
         Component enchantmentName = EnchantmentApi.getName(recipe.enchantmentHolder());
 
@@ -190,4 +206,3 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
 
 
 }
-//?}

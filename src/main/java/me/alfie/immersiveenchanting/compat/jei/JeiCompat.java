@@ -1,5 +1,4 @@
 package me.alfie.immersiveenchanting.compat.jei;
-//? if <26.1 {
 
 import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.util.ResourceId;
@@ -17,7 +16,11 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+//? if >=26.1 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
 import net.minecraft.resources.ResourceLocation;
+//?}
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +40,11 @@ public final class JeiCompat implements IModPlugin {
     );
 
     @Override
+    //? if >=26.1 {
+    /*public @NotNull Identifier getPluginUid() {
+    *///?} else {
     public @NotNull ResourceLocation getPluginUid() {
+    //?}
         return new ResourceId(ImmersiveEnchanting.MODID, "jei_plugin").mc();
     }
 
@@ -75,9 +82,8 @@ public final class JeiCompat implements IModPlugin {
                 return EnchantmentApi.getStoredEnchantment(itemStack);
             }
 
-            //Deprecated
-            @Override public @NotNull String getLegacyStringSubtypeInfo(ItemStack itemStack, UidContext uidContext) {return "";}
+            //Deprecated, and removed on 26.1, so no @Override
+            public @NotNull String getLegacyStringSubtypeInfo(ItemStack itemStack, UidContext uidContext) {return "";}
         });
     }
 }
-//?}

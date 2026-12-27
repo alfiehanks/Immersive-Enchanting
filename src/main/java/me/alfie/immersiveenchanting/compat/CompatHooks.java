@@ -1,9 +1,7 @@
 package me.alfie.immersiveenchanting.compat;
 
-//? if <26.1 {
 import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
 import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescConfig;
-//?}
 //? if 1.21.1 {
 /*import net.enchant_limiter.api.LimitHelper;
 *///?}
@@ -21,14 +19,11 @@ import java.util.function.Consumer;
 
 /**
  * Calls into the compat code for other mods, only when they are loaded.
- * 26.1 and up have no mod compat yet, so these do nothing there.
  */
 public final class CompatHooks {
 
     public static void registerEvents(IEventBus modEventBus) {
-        //? if <26.1 {
         if(ModCompat.isModLoaded(ModCompat.Mods.ENCHANTMENT_DESCRIPTIONS)) modEventBus.addListener(EnchDescCompat::registerTooltipExtensions);
-        //?}
     }
 
     public static final class EnchantmentDescriptions {
@@ -36,7 +31,6 @@ public final class CompatHooks {
          * Adds an enchantment description to a tooltip
          */
         public static void addEnchantmentDescription(Holder<Enchantment> enchantmentHolder, int level, Consumer<Component> consumer) {
-            //? if <26.1 {
             if(!ModCompat.isModLoaded(ModCompat.Mods.ENCHANTMENT_DESCRIPTIONS)) return;
             if(!EnchDescConfig.enabled() || EnchDescConfig.onlyInEnchantingTable()) return;
 
@@ -46,7 +40,6 @@ public final class CompatHooks {
                 consumer.accept(EnchDescCompat.getDescription(enchantmentHolder, level)
                         .withStyle(EnchDescConfig.style()));
             }
-            //?}
         }
     }
 

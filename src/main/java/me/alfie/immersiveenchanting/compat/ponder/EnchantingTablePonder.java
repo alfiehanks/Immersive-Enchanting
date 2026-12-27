@@ -1,19 +1,21 @@
 package me.alfie.immersiveenchanting.compat.ponder;
-//? if <26.1 {
 
-import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
-import me.alfie.immersiveenchanting.item.ModItems;
-import me.alfie.immersiveenchanting.util.EnchantmentUtil;
+// Ponder isn't used on 26.1: it has no 26.1 build, and Catnip (which it needs) breaks joining worlds on 26.1.2.
+// Ponder 26.1.2 moved its API to net.createmod.ponder.api.client and net.createmod.catnip.api.math.
+//? if <26.1 {
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import me.alfie.alfinolib.util.ResourceId;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
+import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
+import me.alfie.immersiveenchanting.item.ModItems;
+import me.alfie.immersiveenchanting.util.EnchantmentUtil;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
 public class EnchantingTablePonder implements PonderPlugin {

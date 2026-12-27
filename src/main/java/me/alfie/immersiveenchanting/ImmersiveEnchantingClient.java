@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting;
 
 import me.alfie.immersiveenchanting.client.EnchantingTableItemRenderer;
+// Ponder isn't used on 26.1, see EnchantingTablePonder
 //? if <26.1 {
 import me.alfie.immersiveenchanting.compat.ponder.EnchantingTablePonder;
 import net.createmod.ponder.foundation.PonderIndex;

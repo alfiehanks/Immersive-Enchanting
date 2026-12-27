@@ -1,5 +1,4 @@
 package me.alfie.immersiveenchanting.compat.ench_desc;
-//? if <26.1 {
 
 import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.util.ResourceId;
@@ -62,4 +61,3 @@ public final class EnchDescCompat {
         return Component.empty();
     }
 }
-//?}
