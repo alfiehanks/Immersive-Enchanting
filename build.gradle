@@ -17,6 +17,16 @@ plugins {
 
 // ---------- Version ----------
 
+// The mod version. Releases pass it from the GitHub release tag (see .github/workflows/release.yml), and every
+// other build uses the latest git tag, e.g. v2.0.0 -> 2.0.0, or 0.0.0 if there are no tags yet.
+if (!project.hasProperty('mod_version')) {
+    def latestTag = providers.exec {
+        commandLine 'git', 'describe', '--tags', '--abbrev=0'
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
+    ext.mod_version = latestTag ? latestTag.replaceFirst(/^v/, '') : '0.0.0'
+}
+
 // The loader is the end of the project name, e.g. 1.20.1-forge
 def loader = project.name.substring(project.name.lastIndexOf('-') + 1)
 if (!(loader in ['forge', 'neoforge'])) {
