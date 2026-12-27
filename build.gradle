@@ -114,6 +114,10 @@ repositories {
         content { includeGroup 'me.alfie.alfinolib' } // AlfinoLib from ./gradlew publishToMavenLocal in AlfinoLib
     }
     maven { url = 'https://cursemaven.com' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' } // AlfinoLib releases, see Dependencies
+    }
     maven { url = 'https://maven.blamejared.com/' }
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
     maven { url = 'https://maven.createmod.net' }
@@ -210,10 +214,11 @@ def modDevCompat = isForge ? obfuscation.createRemappingConfiguration(configurat
 
 dependencies {
     // AlfinoLib: compiled against, and loaded in every dev run.
-    // alfinolib_local in gradle.properties picks your local AlfinoLib build over the CurseForge file.
+    // alfinolib_local in gradle.properties picks your local AlfinoLib build over the release on Modrinth,
+    // whose versions are named like the jars, e.g. 2.0.0-neoforge-1.21.1.
     def alfinoLib = alfinolib_local.toBoolean()
             ? "me.alfie.alfinolib:alfinolib-${project.name}:${alfinolib_version}"
-            : "curse.maven:alfinolib-1554698:${alfinolib_file}"
+            : "maven.modrinth:alfinolib:${alfinolib_version}-${loader}-${mcVersion}"
     add modCompileOnly, alfinoLib
     add modDevMain, alfinoLib
     add modDevCompat, alfinoLib
@@ -252,7 +257,7 @@ if (isForge) {
 def replaceProperties = [
         'minecraft_version_range', 'loader_version_range',
         'neo_version', 'forge_version', 'forge_version_range',
-        'mod_id', 'mod_name', 'mod_license', 'mod_version', 'mod_authors', 'mod_description',
+        'mod_id', 'mod_name', 'mod_license', 'mod_version', 'mod_authors', 'mod_description', 'alfinolib_version',
 ].findAll { project.hasProperty(it) }
  .collectEntries { [it, project.property(it)] } + [minecraft_version: mcVersion]
 

@@ -7,8 +7,7 @@ name: Release
 # - The jars are also attached to the GitHub release.
 #
 # Needs the repository secrets CURSEFORGE_TOKEN and MODRINTH_TOKEN (Settings > Secrets and variables > Actions).
-# AlfinoLib comes from CurseForge here, so set alfinolib_file in each versions/<version>/gradle.properties
-# to the AlfinoLib release this one needs.
+# AlfinoLib comes from Modrinth here: the version set by alfinolib_version in gradle.properties, which must be released.
 
 on:
   release:
