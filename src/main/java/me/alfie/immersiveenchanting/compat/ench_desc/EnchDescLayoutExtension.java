@@ -1,7 +1,7 @@
 package me.alfie.immersiveenchanting.compat.ench_desc;
-//? if 1.21.1 {
+//? if <26.1 {
 
-/*import me.alfie.alfinolib.gui.GuiGraphicsX;
+import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.immersiveenchanting.api.description.DescriptionHelper;
 import me.alfie.immersiveenchanting.api.description.DescriptionLayout;
@@ -23,15 +23,15 @@ public class EnchDescLayoutExtension implements DescriptionLayoutExtension {
     @Override
     public void extendLayout(DescriptionLayout description, NodeTooltip tooltip) {
         if(!tooltip.node().isDataType(EnchantmentNodeData.TYPE)) return;
-        if(EnchDescCompat.config().only_on_books) return;
+        if(!EnchDescConfig.enabled() || EnchDescConfig.onlyOnBooks()) return;
 
         NodeData<EnchantmentNodeData> nodeData = (NodeData<EnchantmentNodeData>) tooltip.node().data();
 
         Holder<Enchantment> enchantmentHolder = EnchantmentUtil.toHolder(nodeData.value().enchantmentId(), tooltip.screen().registryAccess());
         Component component = EnchDescCompat.getDescription(enchantmentHolder, nodeData.value().level())
-                .withColor(0xD6D4EA);
+                .withStyle(style -> style.withColor(0xD6D4EA));
 
         DescriptionHelper.lineWrapComponent(component, DescriptionHelper.DEFAULT_LINE_WIDTH, description, 0);
     }
 }
-*///?}
+//?}

@@ -1,8 +1,9 @@
 package me.alfie.immersiveenchanting.compat.jei;
-import me.alfie.alfinolib.enchantment.EnchantmentApi;
-//? if 1.21.1 {
+//? if <26.1 {
 
-/*import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
+import me.alfie.alfinolib.util.ResourceId;
+import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.item.ModItems;
 import mezz.jei.api.IModPlugin;
@@ -37,7 +38,7 @@ public final class JeiCompat implements IModPlugin {
 
     @Override
     public @NotNull ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath(ImmersiveEnchanting.MODID, "jei_plugin");
+        return new ResourceId(ImmersiveEnchanting.MODID, "jei_plugin").mc();
     }
 
     @Override
@@ -79,4 +80,4 @@ public final class JeiCompat implements IModPlugin {
         });
     }
 }
-*///?}
+//?}

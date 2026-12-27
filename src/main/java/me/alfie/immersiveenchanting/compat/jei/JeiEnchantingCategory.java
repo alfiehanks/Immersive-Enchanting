@@ -1,7 +1,8 @@
 package me.alfie.immersiveenchanting.compat.jei;
-//? if 1.21.1 {
+//? if <26.1 {
 
-/*import me.alfie.alfinolib.gui.GuiGraphicsX;
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
+import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.alfinolib.util.ResourceId;
@@ -14,27 +15,18 @@ import me.alfie.immersiveenchanting.util.EnchantmentTextureHelper;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import mezz.jei.common.gui.textures.JeiSpriteUploader;
-import mezz.jei.gui.elements.IconButton;
-import mezz.jei.library.gui.helpers.GuiHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.GuiSpriteManager;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -134,7 +126,7 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
                 Sprite.BOOK_OPEN.height());
         gx.graphics().setColor(1,1,1,1);
 
-        Component enchantmentName = recipe.enchantmentHolder().value().description();
+        Component enchantmentName = EnchantmentApi.getName(recipe.enchantmentHolder());
 
         if(!recipe.costData().enabled()) {
             enchantmentName = enchantmentName.copy().withStyle(ChatFormatting.RED).withStyle(ChatFormatting.STRIKETHROUGH);
@@ -198,4 +190,4 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
 
 
 }
-*///?}
+//?}

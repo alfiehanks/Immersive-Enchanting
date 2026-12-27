@@ -4,9 +4,7 @@ import me.alfie.alfinolib.event.EventApi;
 import me.alfie.immersiveenchanting.api.ApiPostEvents;
 import me.alfie.immersiveenchanting.api.description.TooltipDescriptionExtensions;
 import me.alfie.immersiveenchanting.command.ModCommands;
-//? if >=1.21.1 {
-/*import me.alfie.immersiveenchanting.compat.CompatHooks;
-*///?}
+import me.alfie.immersiveenchanting.compat.CompatHooks;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostDatapack;
 import me.alfie.immersiveenchanting.datapack.node_sounds.NodeSoundsDatapack;
 //? if 1.20.1 {
@@ -81,9 +79,7 @@ public class ModEvents {
 
         registerPostEvents(modEventBus);
         registerInternalApiEvents(modEventBus);
-        //? if >=1.21.1 {
-        /*CompatHooks.registerEvents(modEventBus);
-        *///?}
+        CompatHooks.registerEvents(modEventBus);
     }
 
     private static void registerPostEvents(IEventBus modEventBus) {

@@ -1,10 +1,10 @@
 package me.alfie.immersiveenchanting.compat;
-//? if 1.21.1 {
 
-/*import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.NeoForge;
+//? if >=1.21.1 {
+/*import net.neoforged.fml.ModList;
+*///?} else {
+import net.minecraftforge.fml.ModList;
+//?}
 
 public final class ModCompat {
 
@@ -31,9 +31,4 @@ public final class ModCompat {
     public static boolean isModLoaded(Mods mod) {
         return isModLoaded(mod.modid());
     }
-
-    public static void registerCompatEvents(IEventBus modEventBus) {
-        if(isModLoaded(ModCompat.Mods.ENCHANTMENT_DESCRIPTIONS)) modEventBus.addListener(EnchDescCompat::registerTooltipExtensions);
-    }
 }
-*///?}

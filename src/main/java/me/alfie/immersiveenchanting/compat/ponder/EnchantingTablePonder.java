@@ -1,7 +1,7 @@
 package me.alfie.immersiveenchanting.compat.ponder;
-//? if 1.21.1 {
+//? if <26.1 {
 
-/*import me.alfie.alfinolib.util.ResourceId;
+import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.item.ModItems;
@@ -78,7 +78,7 @@ public class EnchantingTablePonder implements PonderPlugin {
         builder.idle(30);
 
         ItemStack book = new ItemStack(ModItems.ANCIENT_BOOK.get());
-        EnchantmentUtil.setStoredEnchantment(book, CostRegistry.client().getAllEnchantmentHolders().getFirst());
+        EnchantmentUtil.setStoredEnchantment(book, CostRegistry.client().getAllEnchantmentHolders().get(0));
         builder.overlay().showControls(util.select().position(1, 2, 4).getCenter(), Pointing.DOWN, 60)
                 .withItem(new ItemStack(ModItems.ANCIENT_BOOK.get())).rightClick();
         builder.idle(75);
@@ -89,4 +89,4 @@ public class EnchantingTablePonder implements PonderPlugin {
         builder.idle(60);
     }
 }
-*///?}
+//?}

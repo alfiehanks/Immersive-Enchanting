@@ -1,10 +1,10 @@
 package me.alfie.immersiveenchanting;
 
 import me.alfie.immersiveenchanting.client.EnchantingTableItemRenderer;
-//? if 1.21.1 {
-/*import me.alfie.immersiveenchanting.compat.ponder.EnchantingTablePonder;
+//? if <26.1 {
+import me.alfie.immersiveenchanting.compat.ponder.EnchantingTablePonder;
 import net.createmod.ponder.foundation.PonderIndex;
-*///?}
+//?}
 import net.minecraft.world.level.block.entity.BlockEntityType;
 //? if >=1.21.1 {
 /*import net.neoforged.api.distmarker.Dist;
@@ -40,6 +40,7 @@ public class ImmersiveEnchantingClient {
     *///?} else {
     protected static void init(IEventBus modEventBus) {
         modEventBus.addListener(ImmersiveEnchantingClient::registerBlockEntityRenderers);
+        PonderIndex.addPlugin(new EnchantingTablePonder());
     //?}
     }
 

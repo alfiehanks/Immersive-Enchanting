@@ -42,17 +42,30 @@ def libraries = [
         '1.21.1': [
                 'net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1', // Ponder 1.0.87
         ],
+
+        '1.20.1': [
+                'net.createmod.ponder:Ponder-Forge-1.20.1:1.0.92',
+                'dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.0-215', // Required by Ponder
+        ]
 ]
 
 // Mods with compatibility code. Compiled against, but only loaded in the devCompat runs.
 def compatMods = [
         '1.21.1': [
-                'curse.maven:enchantment-descriptions-250419:8693034', // Enchantment Descriptions 21.1.11, needs Bookshelf and Prickle
+                'curse.maven:enchantment-descriptions-250419:8693034',
                 'curse.maven:bookshelf-228525:7335846',
                 'curse.maven:prickle-1023259:6961457',
-                'curse.maven:enchant-limiter-1235635:7152638',         // Enchant Limiter (RPG Tweaks)
-                'curse.maven:jei-238222:7391682',                      // JEI
-                //'curse.maven:vein-mining-431611:5579900',            // Vein Mining, needs Rhino, KubeJS and MoreJS
+
+                'curse.maven:enchant-limiter-1235635:7152638',
+                'curse.maven:jei-238222:7391682',
+        ],
+
+        '1.20.1': [
+                'curse.maven:enchantment-descriptions-250419:7612607',
+                'curse.maven:bookshelf-228525:7612389',
+
+                'curse.maven:jei-238222:9882487',
+                'net.mezzdev.config:mezz_config-1.20.1-forge:0.7.1', // Required by JEI
         ],
 ]
 
