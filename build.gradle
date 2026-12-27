@@ -9,6 +9,9 @@ plugins {
     // Both come from ModDevGradle, only one is applied per version
     id 'net.neoforged.moddev' version '2.0.147' apply false
     id 'net.neoforged.moddev.legacyforge' version '2.0.147' apply false
+
+    // Uploads releases to CurseForge and Modrinth, see the Release section
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 
@@ -301,6 +304,50 @@ publishing {
     }
     repositories {
         maven { url "file://${projectDir}/repo" }
+    }
+}
+
+
+// ---------- Release ----------
+
+// ./gradlew publishMods uploads every version's jar to CurseForge and Modrinth. .github/workflows/release.yml runs it
+// when a release is published on GitHub. Without the tokens it does a dry run instead, saving the uploads in build/.
+// Set in gradle.properties: curseforge_id, modrinth_id and publish_requires, and per version publish_minecraft_versions.
+def curseforgeToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+def modrinthToken = providers.environmentVariable('MODRINTH_TOKEN')
+def gameVersions = publish_minecraft_versions.split(',')*.trim()
+def requiredMods = publish_requires.split(',')*.trim().findAll() // Slugs, the same on CurseForge and Modrinth
+
+publishMods {
+    // Forge's jar has to be reobfuscated to run outside the dev environment
+    file = isForge ? tasks.named('reobfJar').flatMap { it.archiveFile } : tasks.named('jar', Jar).flatMap { it.archiveFile }
+    displayName = "${mod_name} ${mod_version} (${isForge ? 'Forge' : 'NeoForge'} ${mcVersion})"
+    version = "${mod_version}-${loader}-${mcVersion}"
+    changelog = providers.environmentVariable('CHANGELOG').filter { !it.isBlank() }.orElse('No changelog given.')
+    type = providers.environmentVariable('RELEASE_TYPE').getOrElse('release') == 'beta' ? BETA : STABLE // GitHub pre-releases are betas
+    modLoaders.add(loader)
+    // A dry run if a site with an id has no token, so a release never goes to only some of them
+    dryRun = (curseforge_id && !curseforgeToken.isPresent()) || (modrinth_id && !modrinthToken.isPresent())
+
+    if (curseforge_id) {
+        curseforge {
+            accessToken = curseforgeToken
+            projectId = curseforge_id
+            minecraftVersions.addAll(gameVersions)
+            javaVersions.add(JavaVersion.toVersion(requiredJava))
+            client = true
+            server = true
+            requiredMods.each { requires(it) }
+        }
+    }
+
+    if (modrinth_id) {
+        modrinth {
+            accessToken = modrinthToken
+            projectId = modrinth_id
+            minecraftVersions.addAll(gameVersions)
+            requiredMods.each { requires(it) }
+        }
     }
 }
 
