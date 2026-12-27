@@ -1,10 +1,10 @@
 package me.alfie.immersiveenchanting.util;
 
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.SimpleContainer;
 
 /**
  * A 3-slot {@link net.minecraft.world.Container} backed by the persistent
@@ -23,10 +23,10 @@ import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
  */
 public class EnchantingTableContainer extends SimpleContainer {
 
-    private final EnchantingTableBlockEntity blockEntity;
+    private final BlockEntity blockEntity;
     private final IEnchantingTableInventory inventoryView;
 
-    public EnchantingTableContainer(EnchantingTableBlockEntity blockEntity) {
+    public EnchantingTableContainer(BlockEntity blockEntity) {
         // SimpleContainer creates its own NonNullList; we overshadow every
         // method below so its internal list is never used.
         super(IEnchantingTableInventory.IMMERSIVE_INVENTORY_SIZE);
@@ -34,7 +34,7 @@ public class EnchantingTableContainer extends SimpleContainer {
         this.inventoryView = (IEnchantingTableInventory) blockEntity;
     }
 
-    public EnchantingTableBlockEntity getBlockEntity() {
+    public BlockEntity getBlockEntity() {
         return blockEntity;
     }
 

@@ -1,12 +1,12 @@
 package me.alfie.immersiveenchanting.gui.canvas;
 
+import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.ScreenEventListener;
-import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
-import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import me.alfie.immersiveenchanting.gui.core.ScreenState;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
+import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.EnchantingTab;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.BranchManager;
 import org.joml.Vector2f;
@@ -71,15 +71,12 @@ public class Canvas implements ScreenEventListener {
                     tile = Sprite.ALT_BACKGROUND_TILE;
                 }
 
-                CanvasRenderable.setColor(gx.graphics(), currentBrightness);
-                gx.graphics().blit(
-                        tile.id().mc(),
+                GuiGraphicsApi.blitTinted(
+                        gx, tile.id(),
                         x * TILE_SIZE, y * TILE_SIZE,
-                        0, 0,
-                        Sprite.BACKGROUND_TILE.width(), Sprite.BACKGROUND_TILE.height(),
-                        Sprite.BACKGROUND_TILE.width(), Sprite.BACKGROUND_TILE.height()
+                        tile.width(), tile.height(),
+                        currentBrightness
                 );
-                CanvasRenderable.resetColor(gx.graphics());
 
             }
         }

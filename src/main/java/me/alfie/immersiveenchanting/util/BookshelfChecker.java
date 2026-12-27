@@ -8,16 +8,16 @@ import me.alfie.immersiveenchanting.networking.AvailableEnchantmentsPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.List;
 
 public class BookshelfChecker {
 
@@ -40,7 +40,7 @@ public class BookshelfChecker {
 
             for(ItemStack stack : books) {
                 if(stack.getItem() == ModItems.ANCIENT_BOOK.get()) {
-                    Holder<Enchantment> enchantmentHolder = EnchantmentUtil.getStoredEnchantment(stack);
+                    Holder<Enchantment> enchantmentHolder = EnchantmentUtil.getStoredEnchantment(stack, level.registryAccess());
                     if(enchantmentHolder != null) result.add(enchantmentHolder);
                 }
             }

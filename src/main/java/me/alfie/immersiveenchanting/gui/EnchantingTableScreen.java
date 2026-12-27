@@ -1,8 +1,7 @@
 package me.alfie.immersiveenchanting.gui;
 
+import me.alfie.alfinolib.item.ItemApi;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import me.alfie.alfinolib.gui.CommonAbstractContainerScreen;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
@@ -11,16 +10,17 @@ import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.canvas.CanvasCamera;
 import me.alfie.immersiveenchanting.gui.core.ScreenState;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
-import me.alfie.immersiveenchanting.gui.tab.TabButton;
 import me.alfie.immersiveenchanting.gui.tab.book.BookTab;
 import me.alfie.immersiveenchanting.gui.tab.book.FilterCheckbox;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.EnchantingTab;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.Node;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip.CostRenderer;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip.TooltipManager;
+import me.alfie.immersiveenchanting.gui.tab.TabButton;
 import me.alfie.immersiveenchanting.item.ModItems;
+import me.alfie.alfinolib.gui.CommonAbstractContainerScreen;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.util.FxHelper;
-import net.minecraft.client.gui.Font;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -42,7 +42,7 @@ import java.util.List;
  *
  * <p>This screen acts as the central controller for all client-side enchanting UI logic.</p>
  */
-public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNull EnchantingTableMenu> {
+public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNull EnchantingTableMenu> implements ClickListener {
     private CanvasCamera camera;
     private final Canvas scrollableCanvas;
     private ScreenState screenState;
@@ -63,7 +63,7 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
 
     public EnchantingTableScreen(EnchantingTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 256, 256);
-        registryAccess = inventory.player.registryAccess();
+        registryAccess = inventory.player.level().registryAccess();
         this.player = inventory.player;
         this.scrollableCanvas = new Canvas(this);
         setState(ScreenState.ENCHANTING);
@@ -96,83 +96,89 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
                 camera.VIEWPORT_X, camera.VIEWPORT_Y,
                 camera.VIEWPORT_X + camera.VIEWPORT_WIDTH, camera.VIEWPORT_Y + camera.VIEWPORT_HEIGHT);
 
-        gx.graphics().pose().pushPose();
-        gx.graphics().pose().translate(camera.VIEWPORT_X, camera.VIEWPORT_Y, 1);
-        gx.graphics().pose().scale(camera.zoom(), camera().zoom(), 1);
-        gx.graphics().pose().translate(-camera.x(), -camera.y(), 1);
+        GuiGraphicsApi.pushPose(gx);
+        GuiGraphicsApi.translate(gx, camera.VIEWPORT_X, camera.VIEWPORT_Y, 1);
+        GuiGraphicsApi.scale(gx, camera.zoom());
+        GuiGraphicsApi.translate(gx, -camera.x(), -camera.y(), 1);
 
         canvas().render(gx);
 
         if(isState(ScreenState.ENCHANTING)) enchantingTab.render(gx, mousePos);
-        gx.graphics().pose().popPose();
+        GuiGraphicsApi.popPose(gx);
 
-        gx.graphics().pose().pushPose();
-        gx.graphics().pose().translate(0, 0, 2);
+        GuiGraphicsApi.pushPose(gx);
+        GuiGraphicsApi.translate(gx, 0, 0, 2);
         if(isState(ScreenState.BOOKS)) bookTab.render(gx, mousePos);
-        gx.graphics().pose().popPose();
+        GuiGraphicsApi.popPose(gx);
 
         if(!canvas().DEBUG_DISABLE_CULLING) gx.graphics().disableScissor();
 
-        RenderSystem.enableBlend();
-        GuiGraphicsApi.blit(
+        GuiGraphicsApi.blitBlended(
                 gx,
                 Sprite.ENCHANTING_TABLE_GUI.id(),
                 getGuiLeft(), getGuiTop(),
                 imageWidth, imageHeight
         );
-        RenderSystem.disableBlend();
-
 
         tabButton.render(gx, mousePos);
     }
 
     @Override
     public void render(GuiGraphicsX gx, MousePos mousePos, float partialTick) {
-        super.render(gx, mousePos, partialTick);
+        renderContents(gx, mousePos, partialTick);
         
         //Update tooltip manager
         List<Node> renderedNodes = enchantingTab.branchManager().getAllNodes();
 
-        gx.graphics().pose().pushPose();
-        gx.graphics().pose().translate(0, 0, 400);
+        GuiGraphicsApi.pushPose(gx);
+        GuiGraphicsApi.translate(gx, 0, 0, 400);
         if(tooltipManager.hasActiveTooltip() && !renderedNodes.contains(tooltipManager.getActiveTooltipNode()))
             tooltipManager.clearActiveTooltip();
 
         if(tooltipManager.hasActiveTooltip())
             tooltipManager.getActiveTooltip().render(gx, mousePos);
 
-        if(!tooltipManager.isTooltipLocked()) this.renderTooltip(gx.graphics(), mousePos.x(), mousePos.y());
+        if(!tooltipManager.isTooltipLocked()) renderSlotTooltip(gx, mousePos);
 
         if(!tooltipManager.isTooltipRequestedThisFrame() && !tooltipManager.isTooltipLocked())
             tooltipManager.clearActiveTooltip();
 
         tooltipManager.resetFrameState();
-        gx.graphics().pose().popPose();
+        GuiGraphicsApi.popPose(gx);
     }
 
     @Override
     public void renderLabels(GuiGraphicsX gx, MousePos mousePos) {
         this.inventoryLabelX = 16;
-        GuiGraphicsApi.text(gx, this.font, this.playerInventoryTitle.copy().withColor(-12566464), this.inventoryLabelX, this.inventoryLabelY - 33, false);
+        this.inventoryLabelY = 129;
+        GuiGraphicsApi.text(gx, this.font, this.playerInventoryTitle.copy().withStyle(style -> style.withColor(0x404040)), this.inventoryLabelX, this.inventoryLabelY, false);
+    }
+
+    /**
+     * Clicks go to the screen's widgets first, see {@link #onClick}.
+     */
+    @Override
+    public final boolean onMouseClick(MousePos mousePos, int button, int modifiers) {
+        return onClick(mousePos, button) || super.onMouseClick(mousePos, button, modifiers);
     }
 
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
-        if(tabButton.onMouseClick(mousePos, button)) return true;
+    public boolean onClick(MousePos mousePos, int button) {
+        if(tabButton.onClick(mousePos, button)) return true;
 
         if(isState(ScreenState.ENCHANTING)) {
-            if(enchantingTab.centralSlot().onMouseClick(mousePos, button)) return true;
+            if(enchantingTab.centralSlot().onClick(mousePos, button)) return true;
 
-            if(tooltipManager.hasActiveTooltip() && tooltipManager.getActiveTooltip().onMouseClick(mousePos, button)) return true;
+            if(tooltipManager.hasActiveTooltip() && tooltipManager.getActiveTooltip().onClick(mousePos, button)) return true;
 
-            if(camera.onMouseClick(mousePos, button)) return true;
+            if(camera.onClick(mousePos, button)) return true;
         } else if(isState(ScreenState.BOOKS)) {
-            if(bookTab.scrollbar().onMouseClick(mousePos, button)) return true;
+            if(bookTab.scrollbar().onClick(mousePos, button)) return true;
 
-            for(FilterCheckbox checkbox : bookTab.filterCheckboxes()) if(checkbox.onMouseClick(mousePos, button)) return true;
+            for(FilterCheckbox checkbox : bookTab.filterCheckboxes()) if(checkbox.onClick(mousePos, button)) return true;
         }
 
-        return super.onMouseClick(mousePos, button);
+        return false;
     }
 
     @Override
@@ -231,13 +237,13 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean onKeyRelease(int keyCode, int scanCode, int modifiers) {
         if(keyCode == InputConstants.KEY_TAB) {
             isTabKeyDown = false;
             return true;
         }
 
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.onKeyRelease(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -257,7 +263,7 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
     protected void containerTick() {
         ItemStack stack = getMenu().getToolSlot().getItem();
 
-        if(!ItemStack.isSameItemSameComponents(stack, lastToolSlotStack)) {
+        if(!ItemApi.isSameItemAndData(stack, lastToolSlotStack)) {
             onToolSlotUpdate(stack);
             lastToolSlotStack = stack.copy();
         }
@@ -280,8 +286,6 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
                 resetCamera();
             }
         }
-
-
 
     }
 
@@ -381,7 +385,4 @@ public class EnchantingTableScreen extends CommonAbstractContainerScreen<@NotNul
         return enchantingTab;
     }
 
-    public Font getFont() {
-        return font;
-    }
 }

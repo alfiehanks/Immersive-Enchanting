@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting.compat.jei;
+//? if 1.21.1 {
 
-import me.alfie.alfinolib.gui.GuiGraphicsX;
+/*import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.alfinolib.util.ResourceId;
@@ -197,3 +198,4 @@ public class JeiEnchantingCategory implements IRecipeCategory<JeiEnchantmentCost
 
 
 }
+*///?}

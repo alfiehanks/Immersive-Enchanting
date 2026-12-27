@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting.compat;
+//? if 1.21.1 {
 
-import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
+/*import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,3 +36,4 @@ public final class ModCompat {
         if(isModLoaded(ModCompat.Mods.ENCHANTMENT_DESCRIPTIONS)) modEventBus.addListener(EnchDescCompat::registerTooltipExtensions);
     }
 }
+*///?}

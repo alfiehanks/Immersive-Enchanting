@@ -5,7 +5,6 @@ import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -169,51 +168,32 @@ public abstract class CanvasRenderable {
     public void blit(GuiGraphicsX gx, ResourceId id,
                            int width, int height,
                            int offsetX, int offsetY, int color) {
-        gx.graphics().pose().pushPose();
+        GuiGraphicsApi.pushPose(gx);
+        GuiGraphicsApi.translate(gx, canvasX(), canvasY(), 0);
+        GuiGraphicsApi.scale(gx, scale());
+        GuiGraphicsApi.translate(gx, -canvasX(), -canvasY(), 0);
 
-        gx.graphics().pose().translate(canvasX(), canvasY(), 0);
-        gx.graphics().pose().scale(scale(), scale(), 1);
-        gx.graphics().pose().translate(-canvasX(), -canvasY(), 0);
-
-        setColor(gx.graphics(), color);
-
-        GuiGraphicsApi.blit(
-                gx,
-                id,
+        GuiGraphicsApi.blitTinted(
+                gx, id,
                 (int) canvasX() + offsetX, (int) canvasY() + offsetY,
-                width, height
+                width, height,
+                color
         );
 
-        resetColor(gx.graphics());
-
-        gx.graphics().pose().popPose();
+        GuiGraphicsApi.popPose(gx);
     }
 
     public void item(GuiGraphicsX gx, ItemStack stack,
                      int offsetX, int offsetY, int color) {
-        gx.graphics().pose().pushPose();
-
-        gx.graphics().pose().translate(canvasX(), canvasY(), 0);
-        gx.graphics().pose().scale(scale(), scale(), 1);
-        gx.graphics().pose().translate(-canvasX(), -canvasY(), 0);
+        GuiGraphicsApi.pushPose(gx);
+        GuiGraphicsApi.translate(gx, canvasX(), canvasY(), 0);
+        GuiGraphicsApi.scale(gx, scale());
+        GuiGraphicsApi.translate(gx, -canvasX(), -canvasY(), 0);
 
         GuiGraphicsApi.itemStack(gx, stack, canvas.screen().getFont(),
                 (int) canvasX() + offsetX, (int) canvasY() + offsetY);
 
-        gx.graphics().pose().popPose();
-    }
-
-    public static void setColor(GuiGraphics graphics, int color) {
-        float r = ((color >> 16) & 0XFF) / 255f;
-        float g = ((color >> 8) & 0XFF) / 255f;
-        float b = (color & 0xFF) / 255f;
-
-        graphics.setColor(r, g, b, 1f
-        );
-    }
-
-    public static void resetColor(GuiGraphics graphics) {
-        graphics.setColor(1f, 1f, 1f, 1f);
+        GuiGraphicsApi.popPose(gx);
     }
 
 }

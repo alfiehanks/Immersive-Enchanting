@@ -1,9 +1,9 @@
 package me.alfie.immersiveenchanting.gui.tab.book;
 
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
 import me.alfie.immersiveenchanting.util.FxHelper;
 
@@ -18,7 +18,7 @@ import me.alfie.immersiveenchanting.util.FxHelper;
  *     <li>Notifies the parent {@link BookTab} to reset scrolling when toggled</li>
  * </ul>
  */
-public class FilterCheckbox implements ScreenEventListener {
+public class FilterCheckbox implements ClickListener {
 
     private boolean enabled = true;
     protected final BookFilters filterType;
@@ -59,7 +59,6 @@ public class FilterCheckbox implements ScreenEventListener {
         bookTab.scrollbar().resetScrollIndex();
     }
 
-
     public void render(GuiGraphicsX gx, MousePos mousePos) {
         Sprite sprite = isEnabled() ? Sprite.CHECKBOX_ON : Sprite.CHECKBOX_OFF;
 
@@ -71,26 +70,25 @@ public class FilterCheckbox implements ScreenEventListener {
                 x, y,
                 sprite.width(), sprite.height());
 
-
         GuiGraphicsApi.text(gx, bookTab.screen().getFont(), filterType.getLabel(), x+20, y, true);
-    }
 
+        if(this.isMouseOver(mousePos)) GuiGraphicsApi.usePointerCursor(gx);
+    }
 
     private boolean isMouseOver(MousePos mousePos) {
         return mousePos.isOver(bookTab.screen().getGuiLeft() + x, bookTab.screen().getGuiTop() + y,
                 Sprite.CHECKBOX_ON.width(), Sprite.CHECKBOX_ON.height());
     }
 
-
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
+    public boolean onClick(MousePos mousePos, int button) {
         if(this.isMouseOver(mousePos)) {
             FxHelper.playGenericUISound(bookTab.screen().player());
             toggleEnabled();
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
 
     /**

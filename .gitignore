@@ -7,5 +7,6 @@ build/
 
 # Run
 run/
+.run/
 run-data/
 log.txt

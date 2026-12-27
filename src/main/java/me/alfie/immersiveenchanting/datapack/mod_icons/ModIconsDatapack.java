@@ -1,17 +1,12 @@
 package me.alfie.immersiveenchanting.datapack.mod_icons;
 
-import com.google.gson.JsonElement;
+import me.alfie.alfinolib.datapacks.ModDatapack;
 import me.alfie.alfinolib.datapacks.DatapackDefinition;
 import me.alfie.alfinolib.datapacks.DatapackKey;
-import me.alfie.alfinolib.datapacks.DatapackRegistry;
-import me.alfie.alfinolib.datapacks.ModDatapack;
 import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,11 +14,11 @@ import java.util.Map;
 public class ModIconsDatapack extends ModDatapack<ModIconsMap, ModIconsMap> {
 
     public static final DatapackKey<ModIconsMap> KEY = new DatapackKey<>(ImmersiveEnchanting.MODID, "mod_icons");
-    public static final DatapackDefinition<ModIconsMap> DEFINITION = new DatapackDefinition<>(KEY, ModIconsMap.STREAM_CODEC);
+    public static final DatapackDefinition<ModIconsMap> DEFINITION = new DatapackDefinition<>(KEY, ModIconsMap.STREAM_CODEC.cast());
     private ModIconsMap DATA = new ModIconsMap(new HashMap<>());
 
-    public ModIconsDatapack(RegistryAccess registryAccess) {
-        super(ModIconsMap.CODEC, DEFINITION, registryAccess);
+    public ModIconsDatapack(HolderLookup.Provider registries) {
+        super(ModIconsMap.CODEC, DEFINITION, registries);
     }
 
     @Override public ModIconsMap getData() {
@@ -31,9 +26,8 @@ public class ModIconsDatapack extends ModDatapack<ModIconsMap, ModIconsMap> {
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> input, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        ResourceId key = KEY.id();
-        DATA = parseOrDefault(input.get(key.mc()), new ModIconsMap(new HashMap<>()));
+    protected void load(Map<ResourceId, ModIconsMap> files) {
+        DATA = files.getOrDefault(KEY.id(), new ModIconsMap(new HashMap<>()));
 
         ImmersiveEnchanting.LOGGER.debug("Found {}", DATA);
     }

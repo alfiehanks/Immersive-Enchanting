@@ -1,7 +1,10 @@
 package me.alfie.immersiveenchanting.structure;
 
-import com.mojang.serialization.MapCodec;
+import me.alfie.alfinolib.structure.ModStructureProcessor;
+import me.alfie.alfinolib.util.NbtApi;
+import me.alfie.alfinolib.item.ItemApi;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.MapCodec;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
@@ -9,10 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -31,9 +33,9 @@ import java.util.List;
  * <p>Each bookshelf slot is rolled independently using a weighted loot table.
  * Supports enchanted ancient book generation.
  */
-public class FillChiseledBookshelfProcessor extends StructureProcessor {
+public class FillChiseledBookshelfProcessor extends ModStructureProcessor {
 
-    private static final MapCodec<FillChiseledBookshelfProcessor> CODEC =
+    public static final MapCodec<FillChiseledBookshelfProcessor> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
                     ChiseledBookshelfLootEntry.CODEC.listOf().fieldOf("items").forGetter(e -> e.simpleLootTable)
             ).apply(instance, FillChiseledBookshelfProcessor::new));
@@ -44,10 +46,7 @@ public class FillChiseledBookshelfProcessor extends StructureProcessor {
         this.simpleLootTable = simpleLootTable;
     }
 
-    protected static MapCodec<FillChiseledBookshelfProcessor> codec() {
-        return CODEC;
-    }
-    @Override protected @NotNull StructureProcessorType<?> getType() {return ModStructureProcessors.FILL_CHISELED_BOOKSHELF.get();}
+    @Override protected MapCodec<? extends StructureProcessor> processorCodec() {return CODEC;}
 
     /**
      * Post-processes structure generation by filling chiseled bookshelves with loot.
@@ -105,11 +104,10 @@ public class FillChiseledBookshelfProcessor extends StructureProcessor {
         final String itemTag = "Items";
         final String slotTag = "Slot";
 
-        ListTag blockItemsTag = blockTag.contains(itemTag, ListTag.TAG_LIST) ?
-                blockTag.getList(itemTag, ListTag.TAG_COMPOUND) : new ListTag();
+        ListTag blockItemsTag = NbtApi.getCompoundList(blockTag, itemTag);
 
         if(!stack.isEmpty()) {
-            CompoundTag stackTag = stackToTag(stack, registryAccess);
+            CompoundTag stackTag = ItemApi.save(stack, registryAccess);
             stackTag.putByte(slotTag, (byte) slot);
 
             blockItemsTag.add(stackTag);
@@ -119,19 +117,7 @@ public class FillChiseledBookshelfProcessor extends StructureProcessor {
         BlockState state = block.state();
         state = state.setValue(ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(slot), !stack.isEmpty());
 
-
         return new StructureTemplate.StructureBlockInfo(block.pos(), state, blockTag);
-    }
-
-    /**
-     * Serializes an ItemStack into a raw NBT tag using registry-aware encoding.
-     *
-     * @param stack item stack to serialize
-     * @param registryAccess registry access for proper codec resolution
-     * @return NBT compound representing the item stack
-     */
-    private CompoundTag stackToTag(ItemStack stack, RegistryAccess registryAccess) {
-        return (CompoundTag) stack.save(registryAccess);
     }
 
     /**

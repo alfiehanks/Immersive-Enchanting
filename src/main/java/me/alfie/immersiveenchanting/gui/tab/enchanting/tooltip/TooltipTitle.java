@@ -2,7 +2,6 @@ package me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip;
 
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.api.node.ItemIcon;
 import me.alfie.immersiveenchanting.api.node.NodeIcon;
 import me.alfie.immersiveenchanting.api.node.SpriteIcon;
@@ -10,6 +9,7 @@ import me.alfie.immersiveenchanting.config.ServerConfig;
 import me.alfie.immersiveenchanting.gui.core.NineSliceSprite;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.Node;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeState;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -38,8 +38,8 @@ public class TooltipTitle extends TooltipComponent {
      */
     public TooltipTitle(NodeTooltip tooltip) {
         super(tooltip.node().isState(NodeState.OBTAINED) ?
-                NineSliceSprite.TOOLTIP_OBTAINED.id()
-                : NineSliceSprite.TOOLTIP_UNOBTAINED.id());
+                NineSliceSprite.TOOLTIP_OBTAINED
+                : NineSliceSprite.TOOLTIP_UNOBTAINED);
         this.tooltip = tooltip;
 
         Component titleText = tooltip.node().getTitle();

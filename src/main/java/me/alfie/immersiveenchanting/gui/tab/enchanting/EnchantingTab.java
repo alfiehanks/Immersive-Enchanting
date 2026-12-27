@@ -38,7 +38,6 @@ public class EnchantingTab {
     @Nullable
     private String filteredModid;
 
-
     /**
      * Constructs the enchanting tab and initializes its core components.
      *

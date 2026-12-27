@@ -1,11 +1,12 @@
 package me.alfie.immersiveenchanting.gui.tab.book;
 
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.config.ServerConfig;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.util.EnchantmentTextureHelper;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.ChatFormatting;
@@ -60,17 +61,16 @@ public class EnchantmentBox {
         }
     }
 
-
     private void renderText(GuiGraphicsX gx, int x, int y) {
         final int padding = 4;
-        gx.graphics().pose().pushPose();
+        GuiGraphicsApi.pushPose(gx);
 
         float scale = 1.0f;
 
-        Component enchantmentName = enchantmentHolder.value().description();
+        Component enchantmentName = EnchantmentApi.getName(enchantmentHolder);
         if(enchantmentName.getString().length() > 15) {
             scale = 0.75f;
-            gx.graphics().pose().scale(scale, scale, 1);
+            GuiGraphicsApi.scale(gx, scale);
         }
 
         int scaledX = (int)((x + padding) / scale);
@@ -89,7 +89,7 @@ public class EnchantmentBox {
                 bookTab.screen().getFont(),
                 enchantmentTitle,
                 scaledX, scaledY, true);
-        gx.graphics().pose().popPose();
+        GuiGraphicsApi.popPose(gx);
     }
 
     private void renderIcon(GuiGraphicsX gx, int x, int y) {

@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting.datacomponent;
+//? if >=1.21.1 {
 
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
+/*import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
@@ -23,3 +24,4 @@ public class ModDataComponents {
         DATA_COMPONENT_TYPES.register(eventBus);
     }
 }
+*///?}

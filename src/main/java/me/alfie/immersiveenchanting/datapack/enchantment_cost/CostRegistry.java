@@ -4,14 +4,14 @@ import me.alfie.alfinolib.datapacks.client.ClientDatapackManager;
 import me.alfie.alfinolib.datapacks.server.ServerDatapackManager;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostData;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
+import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.enchantment.Enchantment;
 
@@ -20,36 +20,35 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
 public class CostRegistry {
 
     private final Map<Holder<Enchantment>, CostData> ENCHANTMENT_HOLDER_REGISTRY = new HashMap<>();
     private final Map<ResourceId, CostData> ID_REGISTRY = new HashMap<>();
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, CostRegistry> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, CostRegistry>() {
+    public static final StreamCodec<FriendlyByteBuf, CostRegistry> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, CostRegistry>() {
         @Override
-        public void encode(RegistryFriendlyByteBuf buf, CostRegistry costRegistry) {
+        public void encode(FriendlyByteBuf buf, CostRegistry costRegistry) {
             Map<ResourceId, CostData> map = costRegistry.ID_REGISTRY;
 
             buf.writeInt(map.size());
 
             for (var entry : map.entrySet()) {
-                buf.writeResourceLocation(entry.getKey().mc());
+                buf.writeUtf(entry.getKey().toString());
                 CostData.STREAM_CODEC.encode(buf, entry.getValue());
             }
         }
 
         @Override
-        public CostRegistry decode(RegistryFriendlyByteBuf buf) {
+        public CostRegistry decode(FriendlyByteBuf buf) {
             CostRegistry registry = new CostRegistry();
 
             int size = buf.readInt();
 
             for (int i = 0; i < size; i++) {
-                ResourceLocation id = buf.readResourceLocation();
+                ResourceId id = ResourceId.parse(buf.readUtf());
                 CostData data = CostData.STREAM_CODEC.decode(buf);
 
-                registry.ID_REGISTRY.put(ResourceId.parse(id.toString()), data);
+                registry.ID_REGISTRY.put(id, data);
             }
 
             return registry;
@@ -84,7 +83,7 @@ public class CostRegistry {
         ID_REGISTRY.put(id, data);
     }
     public void register(Holder<Enchantment> enchantmentHolder) {
-        ResourceId id = ResourceId.parse(enchantmentHolder.getRegisteredName());
+        ResourceId id = EnchantmentUtil.toId(enchantmentHolder);
         CostData data = get(id);
 
         if(data == null) {

@@ -1,24 +1,12 @@
 package me.alfie.immersiveenchanting.structure;
 
+import me.alfie.alfinolib.structure.StructureApi;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import org.jetbrains.annotations.NotNull;
 
 public class ModStructureProcessors {
 
-    public static final DeferredRegister<StructureProcessorType<?>> STRUCTURE_PROCESSOR_TYPE_DEFERRED_REGISTER =
-            DeferredRegister.create(BuiltInRegistries.STRUCTURE_PROCESSOR, ImmersiveEnchanting.MODID);
-
-    public static final DeferredHolder<StructureProcessorType<?>, @NotNull StructureProcessorType<FillChiseledBookshelfProcessor>>
-            FILL_CHISELED_BOOKSHELF = STRUCTURE_PROCESSOR_TYPE_DEFERRED_REGISTER.register("fill_chiseled_bookshelf",
-            () -> FillChiseledBookshelfProcessor::codec);
-
-    public static void register(IEventBus eventBus) {
-        STRUCTURE_PROCESSOR_TYPE_DEFERRED_REGISTER.register(eventBus);
+    /** Registers the structure processors. Must run before the registry is added to the game. */
+    public static void init() {
+        StructureApi.registerProcessor(ImmersiveEnchanting.REGISTRY, "fill_chiseled_bookshelf", FillChiseledBookshelfProcessor.CODEC);
     }
-
 }

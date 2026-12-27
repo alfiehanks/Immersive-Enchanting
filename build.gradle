@@ -76,6 +76,9 @@ tasks.named('jar', Jar) {
 
 repositories {
     mavenCentral()
+    mavenLocal {
+        content { includeGroup 'me.alfie.alfinolib' } // AlfinoLib from ./gradlew publishToMavenLocal in AlfinoLib
+    }
     maven { url = 'https://cursemaven.com' }
     maven { url = 'https://maven.blamejared.com/' }
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
@@ -124,7 +127,7 @@ configure(modDev) {
 
     runs {
         configureEach {
-            ideFolderName = project.name // Groups each version's runs in IntelliJ
+            disableIdeRun() // IntelliJ gets Gradle runs instead, see the bottom of this file
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             systemProperty "${loader}.enabledGameTestNamespaces", mod_id
             logLevel = org.slf4j.event.Level.DEBUG
@@ -132,26 +135,22 @@ configure(modDev) {
 
         devClient {
             client()
-            ideName = "${project.name} ClientDev (Main)"
             sourceSet = sourceSets.devMain
         }
 
         devCompatClient {
             client()
-            ideName = "${project.name} ClientDev (Compat)"
             sourceSet = sourceSets.devCompat
         }
 
         devServer {
             server()
-            ideName = "${project.name} ServerDev (Main)"
             sourceSet = sourceSets.devMain
             programArgument '--nogui'
         }
 
         devCompatServer {
             server()
-            ideName = "${project.name} ServerDev (Compat)"
             sourceSet = sourceSets.devCompat
             programArgument '--nogui'
         }
@@ -176,8 +175,11 @@ def modDevMain = isForge ? obfuscation.createRemappingConfiguration(configuratio
 def modDevCompat = isForge ? obfuscation.createRemappingConfiguration(configurations.devCompatImplementation).name : 'devCompatImplementation'
 
 dependencies {
-    // AlfinoLib: compiled against, and loaded in every dev run
-    def alfinoLib = "curse.maven:alfinolib-1554698:${alfinolib_file}"
+    // AlfinoLib: compiled against, and loaded in every dev run.
+    // alfinolib_local in gradle.properties picks your local AlfinoLib build over the CurseForge file.
+    def alfinoLib = alfinolib_local.toBoolean()
+            ? "me.alfie.alfinolib:alfinolib-${project.name}:${alfinolib_version}"
+            : "curse.maven:alfinolib-1554698:${alfinolib_file}"
     add modCompileOnly, alfinoLib
     add modDevMain, alfinoLib
     add modDevCompat, alfinoLib
@@ -238,6 +240,7 @@ if (isForge) {
                 'Implementation-Version'  : archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'            : "${mod_id}.mixins.json", // Forge 1.20.1 loads mixins listed here
         )
     }
 } else {
@@ -281,18 +284,50 @@ idea {
     }
 }
 
-// IntelliJ names the module of 1.21.1-neoforge "Immersive-Enchanting.1_21_1-neoforge.main", but ModDevGradle's run
-// configurations keep the dots, so IntelliJ can't find the module ("Module not specified"). Point them at the right one.
-// ModDevGradle adds the runs in afterEvaluate, so this waits until every project is evaluated.
+// IntelliJ run configs, in a folder for each version. They start the Gradle run tasks, so every version runs with
+// its own Java version, unlike ModDevGradle's IntelliJ runs which use IntelliJ's JDK. Debugging works as normal.
+// Written to .run/ on every IntelliJ Gradle sync. Only missing files are created, so your own changes are kept.
+// To reset a run, delete its file in .run/ and sync again.
 if (System.getProperty('idea.sync.active') == 'true') {
-    gradle.projectsEvaluated {
-        def wrongModule = "${rootProject.name}.${project.name}."
-        def rightModule = "${rootProject.name}.${project.name.replace('.', '_')}."
+    def runLabels = [
+            devClient      : 'Client (Main)',
+            devCompatClient: 'Client (Compat)',
+            devServer      : 'Server (Main)',
+            devCompatServer: 'Server (Compat)',
+    ]
 
-        rootProject.idea.project.settings.runConfigurations.each { run ->
-            if (run.hasProperty('moduleName') && run.moduleName?.startsWith(wrongModule)) {
-                run.moduleName = rightModule + run.moduleName.substring(wrongModule.length())
-            }
-        }
+    runLabels.each { run, label ->
+        def name = "${project.name} ${label}"
+        def task = ":${project.name}:run${run.capitalize()}"
+        def runFile = rootProject.file(".run/${name}.run.xml")
+        if (runFile.exists()) return
+
+        runFile.parentFile.mkdirs()
+        runFile.setText("""\
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="${name}" type="GradleRunConfiguration" factoryName="Gradle" folderName="${project.name}">
+    <ExternalSystemSettings>
+      <option name="executionName" />
+      <option name="externalProjectPath" value="\$PROJECT_DIR\$" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="" />
+      <option name="taskDescriptions">
+        <list />
+      </option>
+      <option name="taskNames">
+        <list>
+          <option value="${task}" />
+        </list>
+      </option>
+      <option name="vmOptions" />
+    </ExternalSystemSettings>
+    <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+    <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+    <DebugAllEnabled>false</DebugAllEnabled>
+    <RunAsTest>false</RunAsTest>
+    <method v="2" />
+  </configuration>
+</component>
+""", 'UTF-8')
     }
 }

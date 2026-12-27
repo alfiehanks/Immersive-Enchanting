@@ -6,13 +6,13 @@ import me.alfie.alfinolib.networking.codec.CommonCodecs;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
 import me.alfie.alfinolib.networking.codec.StreamCodecBuilder;
 import me.alfie.alfinolib.util.codec.ItemCost;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nullable;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public record Cost(ItemCost itemCost, int xpLevels) {
 
@@ -23,8 +23,8 @@ public record Cost(ItemCost itemCost, int xpLevels) {
             ).apply(instance, Cost::new)
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, Cost> STREAM_CODEC =
-            StreamCodecBuilder.<RegistryFriendlyByteBuf, Cost>create()
+    public static final StreamCodec<FriendlyByteBuf, Cost> STREAM_CODEC =
+            StreamCodecBuilder.<FriendlyByteBuf, Cost>create()
                     .add(ItemCost.STREAM_CODEC, Cost::itemCost)
                     .add(CommonCodecs.VAR_INT, Cost::xpLevels)
                     .build(Cost::new);

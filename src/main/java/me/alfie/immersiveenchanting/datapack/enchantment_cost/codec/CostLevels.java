@@ -2,7 +2,7 @@ package me.alfie.immersiveenchanting.datapack.enchantment_cost.codec;
 
 import com.mojang.serialization.Codec;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -32,11 +32,9 @@ public record CostLevels(Map<Integer, CostHolder> levelCostMap) {
                     }
             );
 
-
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, CostLevels> STREAM_CODEC = new me.alfie.alfinolib.networking.codec.StreamCodec<RegistryFriendlyByteBuf, CostLevels>() {
+    public static final StreamCodec<FriendlyByteBuf, CostLevels> STREAM_CODEC = new me.alfie.alfinolib.networking.codec.StreamCodec<FriendlyByteBuf, CostLevels>() {
         @Override
-        public void encode(RegistryFriendlyByteBuf buf, CostLevels costLevels) {
+        public void encode(FriendlyByteBuf buf, CostLevels costLevels) {
             Map<Integer, CostHolder> map = costLevels.levelCostMap();
 
             buf.writeVarInt(map.size());
@@ -48,7 +46,7 @@ public record CostLevels(Map<Integer, CostHolder> levelCostMap) {
         }
 
         @Override
-        public CostLevels decode(RegistryFriendlyByteBuf buf) {
+        public CostLevels decode(FriendlyByteBuf buf) {
             int size = buf.readVarInt();
             Map<Integer, CostHolder> map = new HashMap<>();
 

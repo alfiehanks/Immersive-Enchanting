@@ -37,7 +37,7 @@ public enum DisabledEnchantmentsCommand implements ModCommand {
                                     .toList();
 
                             String disabled = result.stream()
-                                    .map(Holder::getRegisteredName)
+                                    .map(holder -> EnchantmentUtil.toId(holder).toString())
                                     .collect(Collectors.joining(", "));
                             Component disabledEnchantments = Component.literal(disabled).withStyle(ChatFormatting.RED);
 

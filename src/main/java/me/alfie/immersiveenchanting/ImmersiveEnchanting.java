@@ -1,67 +1,81 @@
 package me.alfie.immersiveenchanting;
 
+import me.alfie.alfinolib.registry.ModRegistry;
+import me.alfie.alfinolib.util.TextApi;
 import com.mojang.logging.LogUtils;
-import me.alfie.alfinolib.datapacks.DatapackRegistry;
-import me.alfie.immersiveenchanting.block.ModBlocks;
-import me.alfie.immersiveenchanting.compat.ponder.EnchantingTablePonder;
 import me.alfie.immersiveenchanting.config.ClientConfig;
 import me.alfie.immersiveenchanting.config.ServerConfig;
-import me.alfie.immersiveenchanting.creativetab.ModCreativeTab;
-import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostDatapack;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostData;
-import me.alfie.immersiveenchanting.datapack.mod_icons.ModIconsDatapack;
-import me.alfie.immersiveenchanting.datapack.node_sounds.NodeSoundsDatapack;
+//? if >=1.21.1 {
+/*import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
+*///?}
 import me.alfie.immersiveenchanting.event.ModEvents;
 import me.alfie.immersiveenchanting.gui.ModMenus;
-import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.loot.ModGlobalLootModifiers;
-import me.alfie.immersiveenchanting.sound.ModSounds;
-import me.alfie.immersiveenchanting.structure.ModStructureProcessors;
-import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
+//? if >=1.21.1 {
+/*import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+*///?} else {
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.moddiscovery.ModInfo;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.ModList;
+//?}
 import org.slf4j.Logger;
 
 @Mod(ImmersiveEnchanting.MODID)
 public class ImmersiveEnchanting {
     public static final String MODID = "immersiveenchanting";
     public static final Logger LOGGER = LogUtils.getLogger();
+    public static final ModRegistry REGISTRY = new ModRegistry(MODID);
 
-    public ImmersiveEnchanting(IEventBus modEventBus, ModContainer modContainer) {
+    //? if >=1.21.1 {
+    /*public ImmersiveEnchanting(IEventBus modEventBus, ModContainer modContainer) {
+    *///?} else {
+    public ImmersiveEnchanting(FMLJavaModLoadingContext context) {
+        IEventBus modEventBus = context.getModEventBus();
+
+    //?}
+        CommonSetup.init();
+        REGISTRY.register(modEventBus);
+
         ModEvents.register(modEventBus);
         ModMenus.register(modEventBus);
-        ModBlocks.register(modEventBus);
-        ModItems.register(modEventBus);
-        ModSounds.register(modEventBus);
-        ModCreativeTab.register(modEventBus);
-        ModDataComponents.register(modEventBus);
+        //? if >=1.21.1 {
+        /*ModDataComponents.register(modEventBus);
+        *///?}
         ModGlobalLootModifiers.register(modEventBus);
-        ModStructureProcessors.register(modEventBus);
 
-        DatapackRegistry.register(CostDatapack.DEFINITION, CostDatapack::new);
-        DatapackRegistry.register(NodeSoundsDatapack.DEFINITION, NodeSoundsDatapack::new);
-        DatapackRegistry.register(ModIconsDatapack.DEFINITION, ModIconsDatapack::new);
+        //? if >=1.21.1 {
+        /*modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG.build());
+        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.CONFIG.build());
+        *///?} else {
+        DistExecutor.unsafeRunWhenOn(
 
-        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG_SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.CONFIG_SPEC);
+Dist.CLIENT,
 
+() -> () -> ImmersiveEnchantingClient.init(modEventBus)
+        );
 
+        context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG.build());
+        context.registerConfig(ModConfig.Type.SERVER, ServerConfig.CONFIG.build());
+        //?}
     }
 
     /**
      * Returns a copy of the component styled with the galactic alphabet font.
      */
     public static Component styleWithAltFont(Component component) {
-        ResourceLocation fontStyle = ResourceLocation.withDefaultNamespace("alt");
-        return component.copy().withStyle(Style.EMPTY.withFont(fontStyle));
+        return component.copy().withStyle(TextApi.altFont());
     }
 
     /**

@@ -1,19 +1,18 @@
 package me.alfie.immersiveenchanting.gui.tab;
 
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
-import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.core.ScreenState;
+import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.util.FxHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
-
-public class TabButton implements ScreenEventListener {
+public class TabButton implements ClickListener {
 
     public final EnchantingTableScreen screen;
 
@@ -58,10 +57,11 @@ public class TabButton implements ScreenEventListener {
         final int x = screen.getGuiLeft() + 202;
         final int y = screen.getGuiTop() + 132;
         GuiGraphicsApi.itemStackWithTooltip(gx, icon, screen.getFont(), x, y, mousePos);
+        if(mousePos.isOver(x, y, width, height)) GuiGraphicsApi.usePointerCursor(gx);
     }
 
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
+    public boolean onClick(MousePos mousePos, int button) {
         if(mousePos.isOver(screen.getGuiLeft() + 202, screen.getGuiTop() + 132, width, height)) {
             FxHelper.playGenericUISound(screen.player());
 
@@ -75,6 +75,6 @@ public class TabButton implements ScreenEventListener {
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
 }

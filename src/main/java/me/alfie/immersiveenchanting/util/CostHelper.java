@@ -1,15 +1,16 @@
 package me.alfie.immersiveenchanting.util;
 
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.Cost;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostHolder;
+import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.gui.EnchantingTableMenu;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class CostHelper {
 
         if(!stackToEnchant.is(Items.BOOK)) {
             if(!isEnchantmentNextLevel(stackToEnchant, enchantmentHolder, level)) return false;
-            if(!stackToEnchant.supportsEnchantment(enchantmentHolder)) return false;
+            if(!EnchantmentApi.supportsEnchantment(stackToEnchant, enchantmentHolder)) return false;
         }
 
         return tryConsumeValidCostAndFuel(
@@ -68,13 +69,12 @@ public class CostHelper {
                                                       int costLevel,
                                                       EnchantingTableMenu menu,
                                                       Player player) {
-        if(player.hasInfiniteMaterials()) return true;
+        if(player.getAbilities().instabuild) return true;
         CostHolder costHolder = CostRegistry.server().get(costId).levelCosts().getLevel(costLevel);
         CostHolder fuelHolder = CostRegistry.server().get(CostRegistry.ENCHANTING_FUELS).levelCosts().getLevel(costLevel);
 
         Cost validCost = null;
         Cost validFuel = null;
-
 
         for(Cost cost : costHolder.costs()) {
             validCost = cost.test(menu.getCostSlot().getItem(), player);

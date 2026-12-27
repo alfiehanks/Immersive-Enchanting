@@ -18,7 +18,7 @@ public record RemoveProgressLine(NodeTooltip tooltip) implements DescriptionLine
      * Renders a progress bar showing how far the player is through the hold-to-remove gesture.
      * The bar has a black background and a red fill that grows from left to right as
      * {@link TooltipManager#getElapsedHeldTime()} approaches {@link TooltipManager#HOLD_TRESHOLD_MILLIS}.
-     * Also triggers the removal sound effect via {@link me.alfie.immersiveenchanting.util.FxHelper#playRemoveProgress}.
+     * Also triggers the removal sound effect via {@link FxHelper#playRemoveProgress}.
      */
     @Override
     public void render(GuiGraphicsX gx, int lineX, int lineY, MousePos mousePos) {

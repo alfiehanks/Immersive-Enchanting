@@ -1,9 +1,10 @@
 package me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip;
 
+import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import com.mojang.blaze3d.platform.InputConstants;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.MousePos;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.Node;
 import me.alfie.immersiveenchanting.util.FxHelper;
@@ -25,7 +26,7 @@ import org.joml.Vector2f;
  * <p>Also responsible for detecting mouse hover over the node and notifying the screen
  * to display this tooltip as the active one.
  */
-public class NodeTooltip implements ScreenEventListener {
+public class NodeTooltip implements ClickListener {
 
     private final Node node;
     private final EnchantingTableScreen screen;
@@ -93,6 +94,9 @@ public class NodeTooltip implements ScreenEventListener {
         hoverWidth = locked ? sharedWidth : Node.WIDTH;
         hoverHeight = locked ? titleHeight+descHeight-13 : Node.HEIGHT;
 
+        if(mousePos.isOver((int) screenPos.x(), (int) screenPos.y(), Node.WIDTH, Node.HEIGHT))
+            GuiGraphicsApi.usePointerCursor(gx);
+
         if(mousePos.isOver((int) screenPos.x(), (int) screenPos.y(), hoverWidth, hoverHeight)) {
             screen().tooltipManager().requestTooltip(node(), 0);
 
@@ -104,9 +108,8 @@ public class NodeTooltip implements ScreenEventListener {
         }
     }
 
-
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
+    public boolean onClick(MousePos mousePos, int button) {
         if(mousePos.isOver((int) screenPos.x(), (int) screenPos.y(), Node.WIDTH, Node.HEIGHT)) {
             if(button == InputConstants.MOUSE_BUTTON_LEFT) {
                 node().click();
@@ -114,7 +117,6 @@ public class NodeTooltip implements ScreenEventListener {
                 return true;
             }
         }
-
 
         if(mousePos.isOver((int) screenPos.x(), (int) screenPos.y(), hoverWidth, hoverHeight)) {
             if(button == InputConstants.MOUSE_BUTTON_RIGHT && isLockingAllowed()) {
@@ -128,14 +130,14 @@ public class NodeTooltip implements ScreenEventListener {
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
 
     @Override
     public boolean onMouseRelease(MousePos mousePos, int button) {
         screen().tooltipManager().resetHold();
 
-        return ScreenEventListener.super.onMouseRelease(mousePos, button);
+        return ClickListener.super.onMouseRelease(mousePos, button);
     }
 
     /**

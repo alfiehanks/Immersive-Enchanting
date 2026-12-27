@@ -1,10 +1,11 @@
 package me.alfie.immersiveenchanting.gui.tab.book;
 
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
+import net.minecraft.util.Mth;
 
 /**
  * A vertical scrollbar component used within the {@link BookTab}.
@@ -22,7 +23,7 @@ import me.alfie.immersiveenchanting.gui.core.Sprite;
  * <p>The scroll position is represented by {@code scrollIndex}, which maps
  * directly to the starting index of visible enchantments.</p>
  */
-public class Scrollbar implements ScreenEventListener {
+public class Scrollbar implements ClickListener {
 
     public final BookTab bookTab;
 
@@ -59,13 +60,15 @@ public class Scrollbar implements ScreenEventListener {
         scrollerY = barY + 1 + scrollerOffset;
         scrollerX = barX + 1;
 
-
         GuiGraphicsApi.blit(
                 gx,
                 Sprite.SCROLLER.id(),
                 scrollerX, scrollerY,
                 Sprite.SCROLLER.width(), Sprite.SCROLLER.height()
         );
+
+        if(mousePos.isOver(barX, barY, Sprite.SCROLLBAR.width(), Sprite.SCROLLBAR.height()))
+            GuiGraphicsApi.usePointerCursor(gx);
     }
 
     /**
@@ -95,28 +98,26 @@ public class Scrollbar implements ScreenEventListener {
         scrollIndex = 0;
     }
 
-
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
+    public boolean onClick(MousePos mousePos, int button) {
         if(mousePos.isOver(barX, barY, Sprite.SCROLLBAR.width(), Sprite.SCROLLBAR.height())) {
             isMouseDraggingScroller = true;
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
-
 
     @Override
     public boolean onMouseScrolled(MousePos mousePos, double scrollY) {
         scrollIndex -= (int) scrollY;
 
         int max = Math.max(0, bookTab.getRenderedEnchantments().size() - bookTab.MAX_BOXES_RENDERED);
-        scrollIndex = Math.clamp(scrollIndex, 0, max);
+        scrollIndex = Mth.clamp(scrollIndex, 0, max);
 
         if(scrollIndex < 0) scrollIndex = 0;
 
-        return ScreenEventListener.super.onMouseScrolled(mousePos, scrollY);
+        return ClickListener.super.onMouseScrolled(mousePos, scrollY);
     }
 
     @Override
@@ -135,12 +136,12 @@ public class Scrollbar implements ScreenEventListener {
             return true;
         }
 
-        return ScreenEventListener.super.onMouseDrag(mousePos, button, dx, dy);
+        return ClickListener.super.onMouseDrag(mousePos, button, dx, dy);
     }
 
     @Override
     public boolean onMouseRelease(MousePos mousePos, int button) {
         isMouseDraggingScroller = false;
-        return ScreenEventListener.super.onMouseRelease(mousePos, button);
+        return ClickListener.super.onMouseRelease(mousePos, button);
     }
 }

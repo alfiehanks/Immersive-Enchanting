@@ -10,7 +10,15 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+//? if >=26.1 {
+/*import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?} elif 1.21.1 {
+/*import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+*///?} else {
+import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
+//?}
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +26,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(EnchantingTableBlockEntity.class)
+//? if >=1.21.1 {
+/*@Mixin(EnchantingTableBlockEntity.class)
+*///?} else {
+@Mixin(EnchantmentTableBlockEntity.class)
+//?}
 public abstract class EnchantingTableBlockEntityMixin extends BlockEntity implements IEnchantingTableInventory {
 
     // Required by the BlockEntity superclass constructor; never actually called
@@ -58,15 +70,37 @@ public abstract class EnchantingTableBlockEntityMixin extends BlockEntity implem
 
     // ---- NBT persistence ----
     @Inject(method = "saveAdditional", at = @At("TAIL"))
-    private void immersive$saveAdditional(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+    //? if >=26.1 {
+    /*private void immersive$saveAdditional(ValueOutput output, CallbackInfo ci) {
+        ContainerHelper.saveAllItems(output, this.immersive$items, true);
+    *///?} elif 1.21.1 {
+    /*private void immersive$saveAdditional(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
         ContainerHelper.saveAllItems(tag, this.immersive$items, true, registries);
+    *///?} else {
+    private void immersive$saveAdditional(CompoundTag tag, CallbackInfo ci) {
+        ContainerHelper.saveAllItems(tag, this.immersive$items, true);
+    //?}
     }
 
-    @Inject(method = "loadAdditional", at = @At("TAIL"))
+    //? if >=26.1 {
+    /*@Inject(method = "loadAdditional", at = @At("TAIL"))
+    private void immersive$loadAdditional(ValueInput input, CallbackInfo ci) {
+    *///?} elif 1.21.1 {
+    /*@Inject(method = "loadAdditional", at = @At("TAIL"))
     private void immersive$loadAdditional(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "load", at = @At("TAIL"))
+    private void immersive$loadAdditional(CompoundTag tag, CallbackInfo ci) {
+    //?}
         // Reset to empty before loading so removed slots clear properly.
         for (int i = 0; i < IMMERSIVE_INVENTORY_SIZE; i++) this.immersive$items.set(i, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.immersive$items, registries);
+        //? if >=26.1 {
+        /*ContainerHelper.loadAllItems(input, this.immersive$items);
+        *///?} elif 1.21.1 {
+        /*ContainerHelper.loadAllItems(tag, this.immersive$items, registries);
+        *///?} else {
+        ContainerHelper.loadAllItems(tag, this.immersive$items);
+        //?}
     }
 
     // ---- Client sync ----
@@ -81,10 +115,18 @@ public abstract class EnchantingTableBlockEntityMixin extends BlockEntity implem
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    //? if >=1.21.1 {
+    /*public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    *///?} else {
+    public CompoundTag getUpdateTag() {
+    //?}
         // saveWithoutMetadata writes the BE's full data (vanilla's customName,
         // plus our injected items list) without the position/type metadata
         // that's already known on the client side.
-        return this.saveWithoutMetadata(registries);
+        //? if >=1.21.1 {
+        /*return this.saveWithoutMetadata(registries);
+        *///?} else {
+        return this.saveWithoutMetadata();
+        //?}
     }
 }

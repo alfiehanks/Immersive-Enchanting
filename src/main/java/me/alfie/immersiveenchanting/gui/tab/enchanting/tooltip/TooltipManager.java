@@ -98,7 +98,6 @@ public class TooltipManager {
         activeTooltipPriority = 0;
     }
 
-
     public void startHold(Node node) {
         heldTooltipNode = node;
         holdStartTime = System.currentTimeMillis();

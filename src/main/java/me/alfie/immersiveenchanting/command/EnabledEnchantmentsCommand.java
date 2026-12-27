@@ -2,6 +2,7 @@ package me.alfie.immersiveenchanting.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
+import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
@@ -25,14 +26,13 @@ public enum EnabledEnchantmentsCommand implements ModCommand {
                                     CostRegistry.server().getAllEnabledEnchantmentHolders();
 
                             String enabled = datapackEnchantments.stream()
-                                    .map(Holder::getRegisteredName)
+                                    .map(holder -> EnchantmentUtil.toId(holder).toString())
                                     .collect(Collectors.joining(", "));
                             Component enabledEnchantments = Component.literal(enabled).withStyle(ChatFormatting.GREEN);
 
                             context.getSource().sendSuccess(
                                     () -> Component.translatable("immersiveenchanting.command.enabled_enchantments", enabledEnchantments)
                                             .withStyle(ChatFormatting.WHITE), false);
-
 
                             return 1;
                         }

@@ -1,27 +1,21 @@
 package me.alfie.immersiveenchanting.datapack.enchantment_cost;
 
-import com.google.gson.JsonElement;
 import me.alfie.alfinolib.datapacks.*;
 import me.alfie.alfinolib.datapacks.client.ClientDatapackUpdatedEvent;
 import me.alfie.alfinolib.datapacks.server.ServerDatapackUpdatedEvent;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.Cost;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostData;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostLevels;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
+import net.minecraft.core.HolderLookup;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 import java.util.*;
@@ -31,12 +25,12 @@ import java.util.stream.Collectors;
 public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
 
     public static final DatapackKey<CostRegistry> KEY = new DatapackKey<>(ImmersiveEnchanting.MODID, "enchantment_costs");
-    public static final DatapackDefinition<CostRegistry> DEFINITION = new DatapackDefinition<>(KEY, CostRegistry.STREAM_CODEC);
+    public static final DatapackDefinition<CostRegistry> DEFINITION = new DatapackDefinition<>(KEY, CostRegistry.STREAM_CODEC.cast());
 
     private CostRegistry DATA;
 
-    public CostDatapack(RegistryAccess registryAccess) {
-        super(CostData.CODEC, DEFINITION, registryAccess);
+    public CostDatapack(HolderLookup.Provider registries) {
+        super(CostData.CODEC, DEFINITION, registries);
     }
 
     @Override
@@ -45,15 +39,13 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
     }
 
     @Override
-    protected void apply(@NotNull Map<ResourceLocation, JsonElement> map, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
+    protected void load(Map<ResourceId, CostData> files) {
         DATA = new CostRegistry();
 
         int count = 0;
-        for(Map.Entry<ResourceLocation, JsonElement> entry : map.entrySet()) {
+        for(Map.Entry<ResourceId, CostData> entry : files.entrySet()) {
             ResourceId id = remapIdentifierPath(entry.getKey());
-            CostData data = parseOrDefault(entry.getValue(), CostData.EMPTY);
-
-            DATA.register(id, data);
+            DATA.register(id, entry.getValue());
             count++;
         }
 
@@ -67,8 +59,8 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
      *
      * Also preserves any additional sub-paths, allowing for hierarchical organization of enchantment cost files (e.g. {@code minecraft/weapon/sharpness} -> {@code minecraft:weapon/sharpness}).
      */
-    private static ResourceId remapIdentifierPath(ResourceLocation originalId) {
-        String path = originalId.getPath();
+    private static ResourceId remapIdentifierPath(ResourceId originalId) {
+        String path = originalId.path();
 
         int firstSlash = path.indexOf('/');
         if (firstSlash == -1) {
@@ -88,7 +80,7 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
     }
 
     public static void resolveClientRegistry(ClientDatapackUpdatedEvent event) {
-        CostRegistry.client().resolveEnchantmentHolders(event.getPlayer().registryAccess());
+        CostRegistry.client().resolveEnchantmentHolders(event.getPlayer().level().registryAccess());
         ImmersiveEnchanting.LOGGER.debug("Resolved enchantment holders for client");
         CostRegistry.client().printRegistry();
 
@@ -97,7 +89,7 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
 
     private static void sendWarningMessages(Player player) {
         List<Holder<Enchantment>> costRegistryEnchantments = CostRegistry.client().getAllEnchantmentHolders();
-        List<Holder<Enchantment>> allEnchantments = EnchantmentUtil.getAllEnchantmentsInRegistry(player.registryAccess());
+        List<Holder<Enchantment>> allEnchantments = EnchantmentUtil.getAllEnchantmentsInRegistry(player.level().registryAccess());
 
         Set<Holder<Enchantment>> costRegistrySet = new HashSet<>(costRegistryEnchantments);
         Set<Holder<Enchantment>> allEnchantmentsSet = new HashSet<>(allEnchantments);
@@ -108,7 +100,7 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
         MutableComponent modIdComponent = Component.literal("[ImmersiveEnchanting] ");
         if(!missingInCost.isEmpty()) {
 
-            Set<ResourceLocation> missingIds = getEnchantmentIds(missingInCost);
+            Set<ResourceId> missingIds = getEnchantmentIds(missingInCost);
             player.sendSystemMessage(
                     modIdComponent.append(Component.translatable("immersiveenchanting.warn.cost_files_missing")
                             .withStyle(ChatFormatting.RED))
@@ -125,7 +117,7 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
 
             for (int level = 0; level < levelCosts.maxLevel(); level++) {
                 if (levelCosts.getLevel(level+1).costs().isEmpty()) {
-                    brokenIds.add(enchantmentHolder.getRegisteredName());
+                    brokenIds.add(EnchantmentUtil.toId(enchantmentHolder).toString());
                 }
             }
         }
@@ -137,7 +129,6 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
                             .withStyle(ChatFormatting.RED))
             );
         }
-
 
         //Check enchanting fuels
         if(!CostRegistry.client().isRegistered(CostRegistry.ENCHANTING_FUELS)) {
@@ -165,9 +156,9 @@ public class CostDatapack extends ModDatapack<CostData, CostRegistry> {
         }
     }
 
-    private static Set<ResourceLocation> getEnchantmentIds(Set<Holder<Enchantment>> enchantmentHolders) {
+    private static Set<ResourceId> getEnchantmentIds(Set<Holder<Enchantment>> enchantmentHolders) {
         return enchantmentHolders.stream()
-                .map(holder -> holder.unwrapKey().orElseThrow().location())
+                .map(EnchantmentUtil::toId)
                 .collect(Collectors.toSet());
     }
 }

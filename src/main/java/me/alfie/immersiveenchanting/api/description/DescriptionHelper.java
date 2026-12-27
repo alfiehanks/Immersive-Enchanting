@@ -14,21 +14,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DescriptionHelper {
 
     public static final int DEFAULT_LINE_WIDTH = 32;
-    public static final int DEFAULT_LINE_HEIGHT = Minecraft.getInstance().font.lineHeight;
-
-    /**Offset for item/sprite rendering that are 16x16 and require extra space (i.e, Materials/Fuel/XP); use with ITEM_LINE_HEIGHT*/
-    public static final int ITEM_LINE_OFFSET = 5;
-
-    /**Line height for lines using items/sprites that are 16x16 and require extra space (i.e, Materials/Fuel/XP)*/
-    public static final int ITEM_LINE_HEIGHT = DEFAULT_LINE_HEIGHT + ITEM_LINE_OFFSET*2;
-
 
     public static void text(GuiGraphicsX gx, Component component, int x, int y) {
         GuiGraphicsApi.text(gx, Minecraft.getInstance().font, component, x, y, true);
@@ -76,12 +67,12 @@ public class DescriptionHelper {
 
         if(!tooltip.screen().enchantmentCostRenderer().getCurrentRenderedCost().stack().is(Items.AIR)) {
             description.insertLine(lineNumber, new MaterialsLine(tooltip));
-            lineNumber += 1;
+            lineNumber += 2;
         }
 
         if(!tooltip.screen().enchantmentCostRenderer().getCurrentRenderedFuel().stack().is(Items.AIR)) {
             description.insertLine(lineNumber, new FuelsLine(tooltip));
-            lineNumber += 1;
+            lineNumber += 2;
         }
 
         if(tooltip.screen().enchantmentCostRenderer().getCurrentRenderedCost().xpLevels() > 0) description.insertLine(lineNumber, new LevelsLine(tooltip));
@@ -118,7 +109,7 @@ public class DescriptionHelper {
     }
 
     private static List<String> chunkString(String text, int chunkSize) {
-        java.util.List<String> parts = new ArrayList<>();
+        List<String> parts = new ArrayList<>();
 
         String[] words = text.trim().split("\\s+");
         StringBuilder current = new StringBuilder();

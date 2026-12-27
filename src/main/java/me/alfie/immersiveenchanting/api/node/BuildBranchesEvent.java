@@ -4,7 +4,11 @@ import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeBranch;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.Event;
+//? if >=1.21.1 {
+/*import net.neoforged.bus.api.Event;
+*///?} else {
+import net.minecraftforge.eventbus.api.Event;
+//?}
 
 import java.util.ArrayList;
 import java.util.List;

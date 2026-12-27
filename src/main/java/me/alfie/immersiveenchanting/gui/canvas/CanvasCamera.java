@@ -1,8 +1,8 @@
 package me.alfie.immersiveenchanting.gui.canvas;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.MousePos;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 
 /**
@@ -16,7 +16,7 @@ import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
  * - Scroll zooming (centered on viewport)
  * - Clamping to keep the view within canvas bounds
  */
-public class CanvasCamera implements ScreenEventListener {
+public class CanvasCamera implements ClickListener {
     private float x;
     private float y;
     private float zoom = 1f;
@@ -138,15 +138,15 @@ public class CanvasCamera implements ScreenEventListener {
     }
 
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
-        if(button != InputConstants.MOUSE_BUTTON_LEFT) return ScreenEventListener.super.onMouseClick(mousePos, button);
+    public boolean onClick(MousePos mousePos, int button) {
+        if(button != InputConstants.MOUSE_BUTTON_LEFT) return ClickListener.super.onClick(mousePos, button);
 
         if(isMouseOverViewport(mousePos) && isDraggingEnabled()) {
             dragging = true;
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
 
     @Override
@@ -158,7 +158,7 @@ public class CanvasCamera implements ScreenEventListener {
             return true;
         }
 
-        return ScreenEventListener.super.onMouseDrag(mousePos, button, dx, dy);
+        return ClickListener.super.onMouseDrag(mousePos, button, dx, dy);
     }
 
     /**
@@ -176,7 +176,7 @@ public class CanvasCamera implements ScreenEventListener {
     @Override
     public boolean onMouseRelease(MousePos mousePos, int button) {
         dragging = false;
-        return ScreenEventListener.super.onMouseRelease(mousePos, button);
+        return ClickListener.super.onMouseRelease(mousePos, button);
     }
 
     @Override
@@ -187,7 +187,7 @@ public class CanvasCamera implements ScreenEventListener {
             setZoom(newZoom);
         }
 
-        return ScreenEventListener.super.onMouseScrolled(mousePos, scrollY);
+        return ClickListener.super.onMouseScrolled(mousePos, scrollY);
     }
 
     /**

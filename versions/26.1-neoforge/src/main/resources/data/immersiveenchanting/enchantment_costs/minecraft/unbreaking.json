@@ -1,0 +1,7 @@
+{
+  "levels": {
+    "1": [{"item_cost": {"item": "minecraft:iron_block", "count": 1}}],
+    "2": [{"item_cost": {"item": "minecraft:armadillo_scute", "count": 1}}],
+    "3": [{"item_cost": {"item": "minecraft:resin_bricks", "count": 1}}]
+  }
+}

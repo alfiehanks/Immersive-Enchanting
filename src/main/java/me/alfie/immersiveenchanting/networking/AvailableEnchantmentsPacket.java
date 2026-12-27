@@ -1,20 +1,17 @@
 package me.alfie.immersiveenchanting.networking;
 
-import me.alfie.alfinolib.networking.NetworkPacket;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
-import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.config.ServerConfig;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.gui.EnchantingTableMenu;
+import me.alfie.alfinolib.networking.NetworkPacket;
+import me.alfie.alfinolib.networking.PacketContext;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -33,12 +30,11 @@ import java.util.List;
  */
 public record AvailableEnchantmentsPacket(List<ResourceKey<Enchantment>> availableEnchantments) implements NetworkPacket<AvailableEnchantmentsPacket> {
 
-    public static final Type<@NotNull AvailableEnchantmentsPacket> TYPE = new Type<>(new ResourceId(ImmersiveEnchanting.MODID, "available_enchantments").mc());
-    @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    public static final String NAME = "available_enchantments";
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, AvailableEnchantmentsPacket> STREAM_CODEC = new StreamCodec<>() {
+    public static final StreamCodec<FriendlyByteBuf, AvailableEnchantmentsPacket> STREAM_CODEC = new StreamCodec<>() {
         @Override
-        public void encode(@NotNull RegistryFriendlyByteBuf buf, AvailableEnchantmentsPacket packet) {
+        public void encode(@NotNull FriendlyByteBuf buf, AvailableEnchantmentsPacket packet) {
             buf.writeInt(packet.availableEnchantments.size());
 
             for (ResourceKey<Enchantment> enchantmentKey : packet.availableEnchantments) {
@@ -47,7 +43,7 @@ public record AvailableEnchantmentsPacket(List<ResourceKey<Enchantment>> availab
         }
 
         @Override
-        public @NotNull AvailableEnchantmentsPacket decode(@NotNull RegistryFriendlyByteBuf buf) {
+        public @NotNull AvailableEnchantmentsPacket decode(@NotNull FriendlyByteBuf buf) {
             int size = buf.readInt();
             List<ResourceKey<Enchantment>> result = new ArrayList<>(size);
             for (int i = 0; i < size; i++) {
@@ -60,12 +56,13 @@ public record AvailableEnchantmentsPacket(List<ResourceKey<Enchantment>> availab
     };
 
     @Override
-    public void exec(IPayloadContext context) {
+    public void exec(PacketContext context) {
         Player player = context.player();
+        if(!player.level().isClientSide()) return;
         if(!(player.containerMenu instanceof EnchantingTableMenu menu)) return;
 
         List<Holder<Enchantment>> enchantmentHolders = EnchantmentUtil.toHolders(
-                availableEnchantments, player.registryAccess());
+                availableEnchantments, player.level().registryAccess());
 
         if(ServerConfig.areAncientBooksRequired()) {
             menu.setAvailableEnchantments(enchantmentHolders);

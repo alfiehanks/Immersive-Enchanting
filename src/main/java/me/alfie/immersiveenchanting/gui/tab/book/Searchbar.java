@@ -1,5 +1,6 @@
 package me.alfie.immersiveenchanting.gui.tab.book;
 
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
@@ -40,7 +41,6 @@ public class Searchbar {
         this.bookTab = bookTab;
     }
 
-
     public void render(GuiGraphicsX gx) {
         int xPos = bookTab.screen().getGuiLeft() + 138;
         int yPos = bookTab.screen().getGuiTop() + 100;
@@ -51,7 +51,6 @@ public class Searchbar {
                 xPos, yPos,
                 Sprite.SEARCH.width(), Sprite.SEARCH.height()
         );
-
 
         final int padding = 4;
         GuiGraphicsApi.text(gx, bookTab.screen().getFont(),
@@ -118,7 +117,7 @@ public class Searchbar {
         List<Holder<Enchantment>> toRemove = new ArrayList<>();
 
         for (Holder<Enchantment> enchantmentHolder : bookTab.getRenderedEnchantments()) {
-            String enchantmentName = enchantmentHolder.value().description().getString();
+            String enchantmentName = EnchantmentApi.getName(enchantmentHolder).getString();
 
             if (!enchantmentName.toLowerCase().contains(searchString.toString().toLowerCase())) {
                 toRemove.add(enchantmentHolder);

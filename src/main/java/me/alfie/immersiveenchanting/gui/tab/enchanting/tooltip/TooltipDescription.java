@@ -15,7 +15,7 @@ public class TooltipDescription extends TooltipComponent {
     private final DescriptionLayout layout;
 
     public TooltipDescription(NodeTooltip tooltip) {
-        super(NineSliceSprite.TOOLTIP_DESCRIPTION.id());
+        super(NineSliceSprite.TOOLTIP_DESCRIPTION);
         this.tooltip = tooltip;
         this.layout = new DescriptionLayout(this);
 
@@ -31,7 +31,6 @@ public class TooltipDescription extends TooltipComponent {
 
         setTextStartPos(x() + 4, y() + 12);
         layout.render(gx, getTextStartPos().x(), getTextStartPos().y(), mousePos);
-
 
         if(!tooltip.isLockingAllowed()) return;
         Sprite mouseSprite = tooltip.screen().tooltipManager().isTooltipLocked() ? Sprite.MOUSE_HINT_ON : Sprite.MOUSE_HINT_OFF;

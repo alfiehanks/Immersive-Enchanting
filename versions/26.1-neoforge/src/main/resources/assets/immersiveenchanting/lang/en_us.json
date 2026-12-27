@@ -1,0 +1,84 @@
+{
+  "itemGroup.immersiveenchanting.enchanting": "Enchanting",
+  "block.immersiveenchanting.creative_bookshelf": "Creative Bookshelf",
+  "item.immersiveenchanting.ancient_book": "Ancient Book",
+  "item.immersiveenchanting.music_disc_biblioclasm": "Music Disc",
+  "item.immersiveenchanting.music_disc_biblioclasm.desc": "Alfie - Biblioclasm",
+  "item.immersiveenchanting.music_disc_arcane_memories": "Music Disc",
+  "item.immersiveenchanting.music_disc_arcane_memories.desc": "Alfie - Arcane Memories",
+
+  "item.immersiveenchanting.ancient_book.desc.enchantment": "Knowledge of",
+  "item.immersiveenchanting.ancient_book.desc.enchantment_added_by": "Added by %s",
+  "item.immersiveenchanting.ancient_book.desc.replicated": "Replicated",
+
+  "immersiveenchanting.tooltip.desc.materials": "Materials: ",
+  "immersiveenchanting.tooltip.desc.no_materials_required": "None",
+  "immersiveenchanting.tooltip.desc.enchanting_fuel": "Fuel: ",
+  "immersiveenchanting.tooltip.desc.xp_levels": "Levels: ",
+  "immersiveenchanting.tooltip.desc.equipped": "Equipped.",
+  "immersiveenchanting.tooltip.desc.unavailable_enchantment": "Unknown",
+
+  "immersiveenchanting.tooltip.desc.replicate": "Make a copy of this Ancient Book.",
+  "immersiveenchanting.tooltip.desc.transmute": "Change the enchantment for this Ancient Book.",
+  "immersiveenchanting.tooltip.desc.transmute_hint": "You must first add an Ancient Book of the same enchantment to the bookshelf.",
+  "immersiveenchanting.tooltip.desc.not_transmutable": "Replicated books cannot be transmuted!",
+
+  "immersiveenchanting.tooltip.desc.cost_load_error": "enchantment_costs/%s.json is missing or invalid!",
+  "immersiveenchanting.tooltip.desc.fuels_load_error": "enchantment_costs/immersiveenchanting/enchanting_fuels.json is missing or invalid!",
+
+  "immersiveenchanting.tooltip.desc.no_fuel_data": "Could not find enchanting fuel cost data for this enchantment level. Please check enchanting_fuels.json",
+  "immersiveenchanting.tooltip.desc.no_cost_data": "Could not find cost data for this enchantment level. Please check %s.json",
+
+
+  "immersiveenchanting.tooltip.title.unavailable_enchantment": "???",
+  "immersiveenchanting.tooltip.title.replicate": "Replicate",
+  "immersiveenchanting.tooltip.title.transmute": "Transmute",
+
+  "immersiveenchanting.action_bar.transmute_success": "Transmuted to %s",
+
+  "immersiveenchanting.tooltip.desc.accepts_any_tag": "Accepts any: %d",
+  "immersiveenchanting.tooltip.desc.hold_to_remove_enchantment": "Hold to remove",
+  "immersiveenchanting.tooltip.desc.removing_enchantment": "Removing...",
+  "immersiveenchanting.tab.book": "Ancient Books",
+  "immersiveenchanting.tab.enchanting": "Enchanting",
+
+  "immersiveenchanting.filter.unlocked": "Show unlocked",
+  "immersiveenchanting.filter.locked": "Show locked",
+  "immersiveenchanting.label.total_enchantments": "%d enchantment(s)",
+
+  "immersiveenchanting.mod_filter.all": "All",
+  "immersiveenchanting.mod_filter.desc": "Click to show %s enchantments",
+  "immersiveenchanting.mod_filter.selected": "Showing %s enchantments",
+
+
+  "immersiveenchanting.command.disabled_enchantments": "The following enchantments are disabled OR do not have an enchantment cost file: %s",
+  "immersiveenchanting.command.enabled_enchantments": "The following enchantments are enabled: %s",
+  "immersiveenchanting.command.generate_empty_datapack": "Success! Click to copy the generated folder path.",
+  "immersiveenchanting.command.give_random_ancient_book": "Gave random Ancient Book to the selected player(s)!",
+  "immersiveenchanting.command.no_target": "No target given!",
+
+  "immersiveenchanting.warn.invalid_cost_file": "The following enchantment cost files are invalid: %s. Check the log for details.",
+  "immersiveenchanting.warn.cost_files_missing": "There are invalid or missing enchantment cost files for enchantment(s). Check the log to see which enchantments are affected. To supress this warning, please add or fix cost files.",
+  "immersiveenchanting.warn.too_many_cost_files": "There are enchantment cost files for enchantment(s) that are not recognised. Check the log to see which enchantments are affected. To supress this warning, please remove these cost files.",
+  "immersiveenchanting.warn.enchanting_fuels_missing": "The enchanting fuel cost file (enchantment_costs/immersiveenchanting/enchanting_fuels.json) is missing or invalid! Please add a valid enchanting fuel cost file.",
+
+  "immersiveenchanting.configuration.general": "General",
+  "immersiveenchanting.configuration.bookshelves": "Bookshelf Search Settings",
+  "immersiveenchanting.configuration.ancientbooks": "Ancient Book Settings",
+  "immersiveenchanting.configuration.enchantingtable": "Enchanting Table Settings",
+  "immersiveenchanting.configuration.enchantedbooks": "Vanilla Enchanted Book Settings",
+
+  "immersiveenchanting.config.disable_ancient_book_requirement": "Disable Ancient Book Requirement",
+  "immersiveenchanting.config.bookshelf_search_x": "Bookshelf Search X Radius",
+  "immersiveenchanting.config.bookshelf_search_y": "Bookshelf Search Y Radius",
+  "immersiveenchanting.config.bookshelf_search_z": "Bookshelf Search Z Radius",
+  "immersiveenchanting.config.show_added_by_tooltip": "Show Added By Tooltip",
+  "immersiveenchanting.config.allow_transmute": "Allow Ancient Book Transmuting",
+  "immersiveenchanting.config.allow_replicate": "Allow Ancient Book Replicating",
+  "immersiveenchanting.config.allow_enchantment_removal": "Allow Enchantment Removal",
+  "immersiveenchanting.config.item_carousel_speed": "Item Carousel Speed",
+  "immersiveenchanting.config.play_node_hover_sounds": "Play Node Hover Sounds",
+  "immersiveenchanting.config.enchanted_book_loot_mode": "Enchanted Book Loot Mode",
+  "immersiveenchanting.config.obfuscate_locked_enchantments": "Obfuscate Locked Enchantments",
+  "immersiveenchanting.config.disable_enchanted_book_trades": "Disable Enchanted Book Villager Trades"
+}

@@ -2,22 +2,15 @@ package me.alfie.immersiveenchanting.block;
 
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Supplier;
 
 public class ModBlocks {
 
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ImmersiveEnchanting.MODID);
+    public static final Supplier<Block> CREATIVE_BOOKSHELF_BLOCK =
+            ImmersiveEnchanting.REGISTRY.block("creative_bookshelf", CreativeBookshelfBlock::new);
 
-    public static final DeferredBlock<@NotNull Block> CREATIVE_BOOKSHELF_BLOCK = BLOCKS.registerBlock(
-            "creative_bookshelf",
-            CreativeBookshelfBlock::new,
-            BlockBehaviour.Properties.of());
-
-    public static void register(IEventBus eventBus) {
-        BLOCKS.register(eventBus);
+    /** Loads this class, so the fields above are added to the registry. */
+    public static void init() {
     }
 }

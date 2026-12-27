@@ -1,23 +1,21 @@
 package me.alfie.immersiveenchanting.command;
 
+import me.alfie.alfinolib.commands.CommandApi;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
 
 public class ModCommands {
 
-    public static void register(RegisterCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         List<ModCommand> commands = List.of(
                 DisabledEnchantmentsCommand.COMMAND,
                 EnabledEnchantmentsCommand.COMMAND,
@@ -35,7 +33,7 @@ public class ModCommands {
                                                                            int permission,
                                                                            Command<CommandSourceStack> executor) {
         return Commands.literal(ImmersiveEnchanting.MODID).then(Commands.literal(commandName)
-                .requires(source -> source.hasPermission(permission))
+                .requires(CommandApi.hasPermission(permission))
                 .executes(executor));
     }
 
@@ -44,7 +42,7 @@ public class ModCommands {
                                                                                    EntityArgument entityArgument,
                                                                                    Command<CommandSourceStack> executor) {
         return Commands.literal(ImmersiveEnchanting.MODID).then(Commands.literal(commandName)
-                .requires(source -> source.hasPermission(permission))
+                .requires(CommandApi.hasPermission(permission))
                 .then(Commands.argument("target", entityArgument).executes(executor))
                 .executes(context -> {
                     context.getSource().sendFailure(

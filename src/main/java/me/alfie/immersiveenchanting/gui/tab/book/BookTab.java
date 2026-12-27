@@ -1,11 +1,12 @@
 package me.alfie.immersiveenchanting.gui.tab.book;
 
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
-import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
+import me.alfie.immersiveenchanting.gui.EnchantingTableScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -20,7 +21,6 @@ public class BookTab {
     private final List<FilterCheckbox> filterCheckboxes = new ArrayList<>();
     private final Scrollbar scrollbar;
     private final Searchbar searchbar;
-
 
     public final int MAX_BOXES_RENDERED = 6;
 
@@ -106,7 +106,7 @@ public class BookTab {
         }
 
         searchbar.checkSearch();
-        renderedEnchantments.sort(Comparator.comparing(e -> e.value().description().getString()));
+        renderedEnchantments.sort(Comparator.comparing(e -> EnchantmentApi.getName(e).getString()));
     }
 
     /**
@@ -120,14 +120,12 @@ public class BookTab {
         }
     }
 
-
     public void render(GuiGraphicsX gx, MousePos mousePos) {
         renderFilterCheckboxes(gx, mousePos);
         renderEnchantmentBoxes(gx);
         scrollbar.render(gx, mousePos);
         searchbar.render(gx);
     }
-
 
     private void renderEnchantmentBoxes(GuiGraphicsX gx) {
         int x = screen.getGuiLeft() + 13;
@@ -148,7 +146,6 @@ public class BookTab {
             y += Sprite.ENCHANTMENT_BOX_LOCKED.height();
         }
     }
-
 
     private void renderFilterCheckboxes(GuiGraphicsX gx, MousePos mousePos) {
         int count = 0;

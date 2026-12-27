@@ -1,5 +1,6 @@
 package me.alfie.immersiveenchanting.util;
 
+import me.alfie.alfinolib.sound.SoundApi;
 import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.api.node.internal.ModFilterNodeData;
 import me.alfie.immersiveenchanting.config.ClientConfig;
@@ -9,9 +10,7 @@ import me.alfie.immersiveenchanting.gui.tab.enchanting.node.Node;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeState;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeTier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -19,14 +18,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import java.util.Optional;
-
 public class FxHelper {
 
     private static float lastRemoveSoundStep;
 
     public static void playToolSlotChanged(Player player) {
-        playClientUISound(player, SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.5f, 1f);
+        playClientUISound(player, SoundApi.getSound(new ResourceId("minecraft", "item.armor.equip_generic")), 0.5f, 1f);
         playClientUISound(player, SoundEvents.BOOK_PAGE_TURN, 0.3f, 1.2f);
     }
 
@@ -84,7 +81,7 @@ public class FxHelper {
     }
 
     private static void playClientUISound(Player player, SoundEvent sound, float volume, float pitch) {
-        player.level().playLocalSound(player, sound, SoundSource.MASTER, volume, pitch);
+        SoundApi.playUISound(player, sound, volume, pitch);
     }
 
     private static void playClientUISound(Player player, ResourceId id, float volume, float pitch) {
@@ -97,7 +94,7 @@ public class FxHelper {
     public static boolean doesSoundExist(ResourceId id) {
         if (NodeSoundMap.client().containsKey(id)) {
             NodeSound nodeSound = NodeSoundMap.client().get(id);
-            return BuiltInRegistries.SOUND_EVENT.containsKey(nodeSound.sound());
+            return SoundApi.getSound(nodeSound.sound()) != null;
         }
 
         return false;
@@ -105,8 +102,7 @@ public class FxHelper {
 
     public static SoundEvent getSoundEvent(ResourceId id) {
         if(doesSoundExist(id)) {
-            return BuiltInRegistries.SOUND_EVENT.get(NodeSoundMap.client().get(id)
-                    .sound());
+            return SoundApi.getSound(NodeSoundMap.client().get(id).sound());
         }
         throw new IllegalArgumentException(id + " is not a valid sound identifier!");
     }

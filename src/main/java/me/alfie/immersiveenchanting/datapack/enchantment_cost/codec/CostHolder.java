@@ -2,7 +2,7 @@ package me.alfie.immersiveenchanting.datapack.enchantment_cost.codec;
 
 import com.mojang.serialization.Codec;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,9 +16,9 @@ public record CostHolder(List<Cost> costs) {
                     CostHolder::costs
             );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, CostHolder> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, CostHolder>() {
+    public static final StreamCodec<FriendlyByteBuf, CostHolder> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, CostHolder>() {
         @Override
-        public void encode(RegistryFriendlyByteBuf buf, CostHolder costHolder) {
+        public void encode(FriendlyByteBuf buf, CostHolder costHolder) {
             List<Cost> costs = costHolder.costs;
 
             buf.writeVarInt(costs.size());
@@ -28,7 +28,7 @@ public record CostHolder(List<Cost> costs) {
         }
 
         @Override
-        public CostHolder decode(RegistryFriendlyByteBuf buf) {
+        public CostHolder decode(FriendlyByteBuf buf) {
             int size = buf.readVarInt();
 
             List<Cost> costs = new ArrayList<>(size);

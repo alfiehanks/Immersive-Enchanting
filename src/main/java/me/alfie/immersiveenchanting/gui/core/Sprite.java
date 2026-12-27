@@ -8,7 +8,6 @@ public enum Sprite {
     BACKGROUND_TILE("textures/gui/sprites/background_tile.png", 16, 16),
     ALT_BACKGROUND_TILE("textures/gui/sprites/alt_background_tile.png", 16, 16),
 
-
     //Enchanting tab
     BOOK_OPEN("textures/gui/sprites/enchantingtab/book_open.png", 32, 32),
     ENCHANTING_TABLE_TOP("textures/gui/sprites/enchantingtab/enchanting_table_top.png", 32, 32),

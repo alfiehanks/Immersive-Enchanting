@@ -1,29 +1,28 @@
 package me.alfie.immersiveenchanting.networking;
 
-import me.alfie.alfinolib.networking.NetworkPacket;
+import me.alfie.alfinolib.player.PlayerApi;
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.gui.EnchantingTableMenu;
+import me.alfie.alfinolib.networking.NetworkPacket;
+import me.alfie.alfinolib.networking.PacketContext;
 import me.alfie.immersiveenchanting.util.CostHelper;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import me.alfie.immersiveenchanting.util.FxHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -45,15 +44,12 @@ import java.util.List;
  */
 public record TransmutePacket() implements NetworkPacket<TransmutePacket> {
 
-    public static final Type<@NotNull TransmutePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ImmersiveEnchanting.MODID, "transmute"));
-    @Override public Type<@NotNull TransmutePacket> type() {
-        return TYPE;
-    }
+    public static final String NAME = "transmute";
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, TransmutePacket> STREAM_CODEC = StreamCodec.unit(new TransmutePacket());
+    public static final StreamCodec<FriendlyByteBuf, TransmutePacket> STREAM_CODEC = StreamCodec.unit(new TransmutePacket());
 
     @Override
-    public void exec(IPayloadContext context) {
+    public void exec(PacketContext context) {
         Player player = context.player();
         Level level = player.level();
         if(!(player.containerMenu instanceof EnchantingTableMenu menu)) return;
@@ -69,7 +65,7 @@ public record TransmutePacket() implements NetworkPacket<TransmutePacket> {
         RandomSource random = level.getRandom();
         int randomIndex = random.nextInt(allEnchantments.size());
         Holder<Enchantment> newEnchantment = allEnchantments.get(randomIndex);
-        Holder<Enchantment> oldEnchantment = EnchantmentUtil.getStoredEnchantment(ancientBookStack);
+        Holder<Enchantment> oldEnchantment = EnchantmentUtil.getStoredEnchantment(ancientBookStack, level.registryAccess());
 
         if(CostHelper.canTransmute(menu, oldEnchantment, player)) {
             EnchantmentUtil.setStoredEnchantment(ancientBookStack, newEnchantment);
@@ -88,11 +84,11 @@ public record TransmutePacket() implements NetworkPacket<TransmutePacket> {
             itemEntity.setDeltaMovement(Vec3.ZERO);
             level.addFreshEntity(itemEntity);
 
-            Component newEnchantmentName = newEnchantment.value().description().copy().withStyle(ChatFormatting.GOLD);
+            Component newEnchantmentName = EnchantmentApi.getName(newEnchantment).copy().withStyle(ChatFormatting.GOLD);
             Component actionBarMessage = Component.translatable("immersiveenchanting.action_bar.transmute_success",
                     newEnchantmentName).withStyle(ChatFormatting.GRAY);
 
-            player.sendSystemMessage(actionBarMessage);
+            PlayerApi.sendActionBarMessage(player, actionBarMessage);
             player.closeContainer();
 
             FxHelper.playTransmute((ServerLevel) level, tablePos);

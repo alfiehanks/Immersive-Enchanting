@@ -25,7 +25,7 @@ public record EnchantmentNodeData(ResourceId enchantmentId, int level) implement
      *
      * <p>On click:
      * <ul>
-     *   <li>If the node is OBTAINED and {@link me.alfie.immersiveenchanting.gui.tab.enchanting.node.Node#canRemove()}
+     *   <li>If the node is OBTAINED and {@link Node#canRemove()}
      *       is true, starts the hold-to-remove gesture.</li>
      *   <li>Otherwise sends an {@link EnchantPacket} to apply the enchantment at the given level.</li>
      * </ul>
@@ -42,7 +42,7 @@ public record EnchantmentNodeData(ResourceId enchantmentId, int level) implement
                         screen.tooltipManager().startHold(node);
                     } else {
                         Holder<Enchantment> enchantmentHolder = EnchantmentUtil.toHolder(data.enchantmentId(), screen.registryAccess());
-                        Networking.sendToServer(new EnchantPacket(enchantmentHolder.getKey(), data.level()));
+                        Networking.sendToServer(new EnchantPacket(enchantmentHolder.unwrapKey().orElseThrow(), data.level()));
                     }
 
                 }

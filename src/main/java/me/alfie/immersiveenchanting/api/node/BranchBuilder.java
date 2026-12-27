@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fluent builder for constructing a {@link me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeBranch}
+ * Fluent builder for constructing a {@link NodeBranch}
  * from a sequence of {@link NodeTemplate} descriptors.
  *
  * <p>Use {@link #of} to create an instance, chain {@link #node}/{@link #nodes} calls to add

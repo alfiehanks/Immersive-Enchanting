@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting.compat.ench_desc;
+//? if 1.21.1 {
 
-import me.alfie.alfinolib.gui.GuiGraphicsX;
+/*import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.immersiveenchanting.api.description.DescriptionHelper;
 import me.alfie.immersiveenchanting.api.description.DescriptionLayout;
@@ -33,3 +34,4 @@ public class EnchDescLayoutExtension implements DescriptionLayoutExtension {
         DescriptionHelper.lineWrapComponent(component, DescriptionHelper.DEFAULT_LINE_WIDTH, description, 0);
     }
 }
+*///?}

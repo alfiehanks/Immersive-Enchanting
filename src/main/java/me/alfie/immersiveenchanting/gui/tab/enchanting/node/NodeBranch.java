@@ -86,7 +86,6 @@ public class NodeBranch extends CanvasRenderable {
         }
     }
 
-
     public ResourceId id() {
         return id;
     }

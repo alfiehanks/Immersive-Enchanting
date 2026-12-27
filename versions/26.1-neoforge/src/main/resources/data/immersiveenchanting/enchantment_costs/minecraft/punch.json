@@ -1,0 +1,6 @@
+{
+  "levels": {
+    "1": [{"item_cost": {"item": "minecraft:piston", "count": 1}}],
+    "2": [{"item_cost": {"item": "minecraft:wind_charge", "count": 1}}]
+  }
+}

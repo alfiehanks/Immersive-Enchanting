@@ -1,12 +1,13 @@
 package me.alfie.immersiveenchanting.gui.tab.enchanting.node;
 
+import me.alfie.alfinolib.gui.util.TextureApi;
 import com.mojang.blaze3d.platform.NativeImage;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.canvas.CanvasRenderable;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.joml.Vector2i;
@@ -51,7 +52,7 @@ public class BranchTexture extends CanvasRenderable {
     public void calculateNodeConnections() {
         if (branch.nodes().isEmpty()) return;
 
-        connectNodeToCenter(branch.nodes().getFirst());
+        connectNodeToCenter(branch.nodes().get(0));
 
         for (int i = 1; i < branch.nodes().size(); i++) {
             connectNodes(branch.nodes().get(i - 1), branch.nodes().get(i));
@@ -163,10 +164,9 @@ public class BranchTexture extends CanvasRenderable {
 
         // Create dynamic texture
         String label = "branch_connection";
-        DynamicTexture bakedTexture = new DynamicTexture(textureWidth, textureHeight, true);
+        DynamicTexture bakedTexture = TextureApi.createTexture(label, textureWidth, textureHeight);
         textureId = new ResourceId(ImmersiveEnchanting.MODID, label + hashCode());
         Minecraft.getInstance().getTextureManager().register(textureId.mc(), bakedTexture);
-
 
         NativeImage image = bakedTexture.getPixels();
 
@@ -177,7 +177,7 @@ public class BranchTexture extends CanvasRenderable {
         for (Pixel p : precomputedPixels) {
             int px = p.x() - minX;
             int py = p.y() - minY;
-            image.setPixelRGBA(px, py, p.color());
+            TextureApi.setPixel(image, px, py, p.color());
         }
 
         bakedTexture.upload(); // upload to GPU

@@ -1,23 +1,20 @@
 package me.alfie.immersiveenchanting.networking;
 
-import me.alfie.alfinolib.networking.NetworkPacket;
 import me.alfie.alfinolib.networking.codec.StreamCodec;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.gui.EnchantingTableMenu;
+import me.alfie.alfinolib.networking.NetworkPacket;
+import me.alfie.alfinolib.networking.PacketContext;
 import me.alfie.immersiveenchanting.util.CostHelper;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import me.alfie.immersiveenchanting.util.FxHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Client-to-server packet requesting item replication.
@@ -32,15 +29,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public record ReplicatePacket() implements NetworkPacket<ReplicatePacket> {
 
-    public static final Type<@NotNull ReplicatePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ImmersiveEnchanting.MODID, "replicate"));
-    @Override public Type<@NotNull ReplicatePacket> type() {
-        return TYPE;
-    }
+    public static final String NAME = "replicate";
 
-    public static StreamCodec<RegistryFriendlyByteBuf, ReplicatePacket> STREAM_CODEC = StreamCodec.unit(new ReplicatePacket());
+    public static StreamCodec<FriendlyByteBuf, ReplicatePacket> STREAM_CODEC = StreamCodec.unit(new ReplicatePacket());
 
     @Override
-    public void exec(IPayloadContext context) {
+    public void exec(PacketContext context) {
         Player player = context.player();
         Level level = player.level();
         if(!(player.containerMenu instanceof EnchantingTableMenu menu)) return;

@@ -1,16 +1,15 @@
 package me.alfie.immersiveenchanting.compat.jei;
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
+//? if 1.21.1 {
 
+/*import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.item.ModItems;
-import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import mezz.jei.api.IModPlugin;
-import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.vanilla.IJeiIngredientInfoRecipe;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -18,9 +17,9 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,8 +34,6 @@ public final class JeiCompat implements IModPlugin {
             "enchanting",
             JeiEnchantmentCosts.class
     );
-
-
 
     @Override
     public @NotNull ResourceLocation getPluginUid() {
@@ -74,7 +71,7 @@ public final class JeiCompat implements IModPlugin {
         registration.registerSubtypeInterpreter(ModItems.ANCIENT_BOOK.get(), new ISubtypeInterpreter<ItemStack>() {
             @Override
             public @Nullable Object getSubtypeData(ItemStack itemStack, UidContext uidContext) {
-                return EnchantmentUtil.getStoredEnchantment(itemStack);
+                return EnchantmentApi.getStoredEnchantment(itemStack);
             }
 
             //Deprecated
@@ -82,3 +79,4 @@ public final class JeiCompat implements IModPlugin {
         });
     }
 }
+*///?}

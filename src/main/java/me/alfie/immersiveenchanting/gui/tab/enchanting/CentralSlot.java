@@ -1,19 +1,18 @@
 package me.alfie.immersiveenchanting.gui.tab.enchanting;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.gui.ScreenEventListener;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.gui.util.MousePos;
 import me.alfie.alfinolib.networking.Networking;
 import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.canvas.CanvasRenderable;
+import me.alfie.immersiveenchanting.gui.core.ClickListener;
 import me.alfie.immersiveenchanting.gui.core.Sprite;
 import me.alfie.immersiveenchanting.networking.UpdateToolSlotPacket;
 import net.minecraft.world.item.ItemStack;
 
-public class CentralSlot extends CanvasRenderable implements ScreenEventListener {
+public class CentralSlot extends CanvasRenderable implements ClickListener {
 
     public CentralSlot(Canvas canvas) {
         super(canvas);
@@ -32,6 +31,9 @@ public class CentralSlot extends CanvasRenderable implements ScreenEventListener
         } else {
             blit(gx, Sprite.BOOK_CLOSED, Canvas.FULL_BRIGHTNESS);
         }
+
+        boolean canClick = !canvas().screen().getMenu().getCarried().isEmpty() || !toolSlotStack.isEmpty();
+        if(canClick && canvas().isMouseOver(canvasX(), canvasY(), 32, 32, mousePos)) GuiGraphicsApi.usePointerCursor(gx);
     }
 
     private void renderItem(GuiGraphicsX gx, ItemStack stack, MousePos mousePos) {
@@ -39,20 +41,14 @@ public class CentralSlot extends CanvasRenderable implements ScreenEventListener
         GuiGraphicsApi.itemStack(gx, stack, canvas().screen().getFont(), (int) canvasX(), (int) canvasY());
         setCenterPos(Sprite.ENCHANTING_TABLE_TOP);
 
-        gx.graphics().pose().pushPose();
-        gx.graphics().pose().setIdentity();
-        RenderSystem.disableScissor();;
         if(canvas().isMouseOver(canvasX() + 8, canvasY() + 8, 16, 16, mousePos)) {
-            gx.graphics().renderTooltip(canvas().screen().getFont(), stack,
-                    mousePos.x(), mousePos.y());
+            GuiGraphicsApi.renderItemTooltip(gx, canvas().screen().getFont(), stack, mousePos);
         }
-        gx.graphics().pose().popPose();
     }
 
-
     @Override
-    public boolean onMouseClick(MousePos mousePos, int button) {
-        if(button != InputConstants.MOUSE_BUTTON_LEFT) return ScreenEventListener.super.onMouseClick(mousePos, button);
+    public boolean onClick(MousePos mousePos, int button) {
+        if(button != InputConstants.MOUSE_BUTTON_LEFT) return ClickListener.super.onClick(mousePos, button);
 
         if(canvas().isMouseOver(canvasX(), canvasY(), 32, 32, mousePos)) {
             UpdateToolSlotPacket.Mode mode = canvas().screen().getMenu().getCarried().isEmpty() ?
@@ -62,6 +58,6 @@ public class CentralSlot extends CanvasRenderable implements ScreenEventListener
             return true;
         }
 
-        return ScreenEventListener.super.onMouseClick(mousePos, button);
+        return ClickListener.super.onClick(mousePos, button);
     }
 }

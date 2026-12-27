@@ -1,5 +1,6 @@
 package me.alfie.immersiveenchanting.command;
 
+import me.alfie.alfinolib.util.TextApi;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -11,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
@@ -65,9 +65,7 @@ public enum GenerateEmptyDatapackCommand implements ModCommand {
                                         return style
                                                 .withColor(ChatFormatting.GREEN)
                                                 .withUnderlined(true)
-                                                .withClickEvent(new ClickEvent(
-                                                        ClickEvent.Action.COPY_TO_CLIPBOARD, rootDir.getAbsolutePath()
-                                                ));
+                                                .withClickEvent(TextApi.copyToClipboard(rootDir.getAbsolutePath()));
                                     });
 
                             context.getSource().sendSuccess(() -> message, false);
@@ -137,7 +135,7 @@ public enum GenerateEmptyDatapackCommand implements ModCommand {
      * Creates the namespace subdirectory if it does not already exist.
      */
     private static @NotNull File getOrCreateFile(Holder<Enchantment> enchantmentHolder, File enchantmentCostsDir) {
-        String id = enchantmentHolder.getRegisteredName();
+        String id = EnchantmentUtil.toId(enchantmentHolder).toString();
         String[] parts = id.split(":", 2);
 
         String namespace = parts[0];
@@ -193,5 +191,3 @@ public enum GenerateEmptyDatapackCommand implements ModCommand {
         }
     }
 }
-
-

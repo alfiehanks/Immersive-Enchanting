@@ -1,6 +1,7 @@
 package me.alfie.immersiveenchanting.compat.ponder;
+//? if 1.21.1 {
 
-import me.alfie.alfinolib.util.ResourceId;
+/*import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.item.ModItems;
@@ -88,3 +89,4 @@ public class EnchantingTablePonder implements PonderPlugin {
         builder.idle(60);
     }
 }
+*///?}

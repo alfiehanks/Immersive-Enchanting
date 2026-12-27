@@ -1,20 +1,42 @@
 package me.alfie.immersiveenchanting.event;
 
-import me.alfie.immersiveenchanting.ImmersiveEnchantingClient;
+import me.alfie.alfinolib.event.EventApi;
 import me.alfie.immersiveenchanting.api.ApiPostEvents;
 import me.alfie.immersiveenchanting.api.description.TooltipDescriptionExtensions;
 import me.alfie.immersiveenchanting.command.ModCommands;
-import me.alfie.immersiveenchanting.compat.ModCompat;
-import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
-import me.alfie.immersiveenchanting.creativetab.ModCreativeTab;
+//? if >=1.21.1 {
+/*import me.alfie.immersiveenchanting.compat.CompatHooks;
+*///?}
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostDatapack;
-import me.alfie.immersiveenchanting.datapack.mod_icons.ModIconsDatapack;
 import me.alfie.immersiveenchanting.datapack.node_sounds.NodeSoundsDatapack;
+//? if 1.20.1 {
+import me.alfie.immersiveenchanting.gui.EnchantingTableMenu;
+//?}
 import me.alfie.immersiveenchanting.gui.ModMenus;
+//? if >=1.21.1 {
+/*import me.alfie.immersiveenchanting.ImmersiveEnchantingClient;
+*///?}
 import me.alfie.immersiveenchanting.networking.ModPackets;
-import net.darkhax.enchdesc.common.impl.EnchdescMod;
-import net.neoforged.bus.api.IEventBus;
+//? if >=1.21.1 {
+/*import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+*///?} else {
+import me.alfie.immersiveenchanting.util.BookshelfChecker;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.network.NetworkHooks;
+//?}
 
 public class ModEvents {
 
@@ -35,21 +57,33 @@ public class ModEvents {
      * </ul>
      */
     public static void register(IEventBus modEventBus) {
-        NeoForge.EVENT_BUS.addListener(CostDatapack::resolveClientRegistry);
+        //? if >=1.21.1 {
+        /*NeoForge.EVENT_BUS.addListener(CostDatapack::resolveClientRegistry);
         NeoForge.EVENT_BUS.addListener(CostDatapack::resolveServerRegistry);
+        *///?} else {
+        MinecraftForge.EVENT_BUS.addListener(CostDatapack::resolveClientRegistry);
+        MinecraftForge.EVENT_BUS.addListener(CostDatapack::resolveServerRegistry);
+        //?}
 
-        NeoForge.EVENT_BUS.addListener(EnchantingTableBreakHandler::onBlockBreak);
-        NeoForge.EVENT_BUS.addListener(ModCommands::register);
+        EventApi.onBlockBreak((level, pos, state, player) -> EnchantingTableBreakHandler.onBlockBreak(level, pos));
+
+        //? if >=1.21.1 {
+        /*NeoForge.EVENT_BUS.addListener(ModEvents::registerCommands);
 
         modEventBus.addListener(ImmersiveEnchantingClient::registerBlockEntityRenderers);
+        *///?} else {
+        MinecraftForge.EVENT_BUS.addListener(ModEvents::registerCommands);
+        MinecraftForge.EVENT_BUS.addListener(ModEvents::onRightClickEnchantmentTable);
+        //?}
 
         modEventBus.addListener(ModMenus::registerScreens);
         modEventBus.addListener(ModPackets::register);
-        modEventBus.addListener(ModCreativeTab::build);
 
         registerPostEvents(modEventBus);
         registerInternalApiEvents(modEventBus);
-        ModCompat.registerCompatEvents(modEventBus);
+        //? if >=1.21.1 {
+        /*CompatHooks.registerEvents(modEventBus);
+        *///?}
     }
 
     private static void registerPostEvents(IEventBus modEventBus) {
@@ -58,5 +92,34 @@ public class ModEvents {
 
     private static void registerInternalApiEvents(IEventBus modEventBus) {
         modEventBus.addListener(TooltipDescriptionExtensions::registerInternalTooltipDescriptions);
+    }
+
+    //? if 1.20.1 {
+    private static void onRightClickEnchantmentTable(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        BlockPos pos = event.getPos();
+        Player player = event.getEntity();
+        if(level.isClientSide) return;
+        if(!(player instanceof ServerPlayer serverPlayer)) return;
+
+        if (level.getBlockState(pos).getBlock() == Blocks.ENCHANTING_TABLE) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+
+            NetworkHooks.openScreen(serverPlayer,
+                    new SimpleMenuProvider(
+                            (containerId, playerInventory, playerEntity) -> new EnchantingTableMenu(containerId, playerInventory, playerEntity.level(), pos),
+                            Component.literal("Enchanting Table")
+                    ),
+                    buf -> buf.writeBlockPos(pos)
+            );
+
+            BookshelfChecker.checkBookshelves(pos, level, serverPlayer);
+        }
+    }
+
+    //?}
+    private static void registerCommands(RegisterCommandsEvent event) {
+        ModCommands.register(event.getDispatcher());
     }
 }

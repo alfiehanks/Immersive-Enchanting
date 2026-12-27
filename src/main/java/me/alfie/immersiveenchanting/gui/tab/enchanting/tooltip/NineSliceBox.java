@@ -1,18 +1,19 @@
 package me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip;
 
 import me.alfie.alfinolib.gui.GuiGraphicsX;
-import me.alfie.alfinolib.util.ResourceId;
+import me.alfie.immersiveenchanting.gui.core.NineSliceSprite;
+import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 
 public class NineSliceBox {
 
-    private ResourceId texture;
+    private NineSliceSprite sprite;
     private int x;
     private int y;
     private int width;
     private int height;
 
-    public NineSliceBox(ResourceId texture) {
-        this.texture = texture;
+    public NineSliceBox(NineSliceSprite sprite) {
+        this.sprite = sprite;
 
         //Fallback default dimensions
         this.width = 16;
@@ -20,10 +21,7 @@ public class NineSliceBox {
     }
 
     public void blitNineSliceSprite(GuiGraphicsX gx) {
-        gx.graphics().blitSprite(
-                texture.mc(),
-                x, y, width, height
-        );
+        GuiGraphicsApi.blitNineSlice(gx, sprite.sprite(), x, y, width, height);
     }
 
     public void setWidth(int width) {

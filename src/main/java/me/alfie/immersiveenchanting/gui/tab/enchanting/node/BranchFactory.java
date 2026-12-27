@@ -1,8 +1,9 @@
 package me.alfie.immersiveenchanting.gui.tab.enchanting.node;
 
+import me.alfie.alfinolib.event.EventApi;
+import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.datapacks.client.ClientDatapackManager;
 import me.alfie.alfinolib.util.ResourceId;
-import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.api.node.*;
 import me.alfie.immersiveenchanting.api.node.internal.EnchantmentNodeData;
 import me.alfie.immersiveenchanting.api.node.internal.ModFilterNodeData;
@@ -12,17 +13,15 @@ import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.datapack.mod_icons.ModIconsDatapack;
 import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.EnchantingTab;
+import me.alfie.immersiveenchanting.ImmersiveEnchanting;
 import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.util.EnchantmentTextureHelper;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
@@ -36,7 +35,7 @@ public class BranchFactory {
 
         addDefaultBranches(event);
 
-        NeoForge.EVENT_BUS.post(event);
+        EventApi.post(event);
 
         List<NodeBranch> branches = event.getBranches();
         List<Float> angles = generateBranchAngles(branches.size());
@@ -65,14 +64,14 @@ public class BranchFactory {
         List<Holder<Enchantment>> allEnchantments = EnchantmentUtil.getAllEnchantmentsInRegistry(event.getCanvas().screen().registryAccess());
         List<Holder<Enchantment>> applicableEnchantments = getApplicableEnchantments(event.getStack(), allEnchantments);
 
-        if(event.getStack().is(ModItems.CREATIVE_BOOKSHELF_ITEM) || event.getStack().is(Items.BOOK)) {
+        if(event.getStack().is(ModItems.CREATIVE_BOOKSHELF_ITEM.get()) || event.getStack().is(Items.BOOK)) {
             applicableEnchantments = allEnchantments;
         }
 
         if(event.getCanvas().screen().enchantingTab().isDisplay(EnchantingTab.Display.ENCHANTMENTS)) {
 
             for (Holder<Enchantment> applicableEnchantment : applicableEnchantments) {
-                String modid = applicableEnchantment.getKey().location().getNamespace();
+                String modid = EnchantmentUtil.toId(applicableEnchantment).namespace();
                 String filteredModid = event.getCanvas().screen().enchantingTab().getFilteredModid();
                 if(filteredModid == null || filteredModid.equals(modid)) {
                     if(!event.costRegistry().isRegistered(applicableEnchantment)
@@ -98,10 +97,9 @@ public class BranchFactory {
         Set<String> modids = new HashSet<>();
 
         for(Holder<Enchantment> enchantmentHolder : applicableEnchantments) {
-            String modid = enchantmentHolder.getKey().location().getNamespace();
+            String modid = EnchantmentUtil.toId(enchantmentHolder).namespace();
             if(modids.contains(modid)) continue;
             modids.add(modid);
-
 
             Component title = Component.literal(ImmersiveEnchanting.getModName(modid));
             buildModFilterBranch(event, title, modid);
@@ -125,8 +123,6 @@ public class BranchFactory {
                         ModFilterNodeData.create(ModFilterNodeData.ALL_MODS)
                 )).build());
     }
-
-
 
     private static void buildModFilterBranch(BuildBranchesEvent event, Component modTitle, String modid) {
         ItemIcon itemIcon = new ItemIcon(ClientDatapackManager.get(ModIconsDatapack.KEY)
@@ -168,17 +164,15 @@ public class BranchFactory {
             if(!event.getCanvas().screen().getMenu().isEnchantmentAvailable(enchantmentHolder))
                 state = NodeState.LOCKED;
 
-
             ResourceId enchantmentId = EnchantmentUtil.toId(enchantmentHolder);
             nodeTemplates.add(new NodeTemplate(
-                    Enchantment.getFullname(enchantmentHolder, enchantmentLevel+1),
+                    EnchantmentApi.getFullName(enchantmentHolder, enchantmentLevel+1),
                     enchantmentLevel,
                     state,
                     tier,
                     new SpriteIcon(EnchantmentTextureHelper.getTexture(enchantmentId)),
                     EnchantmentNodeData.create(enchantmentId, enchantmentLevel+1)
             ));
-
 
             if(equippedLevel < enchantmentLevel+1) break;
         }
@@ -189,7 +183,7 @@ public class BranchFactory {
     }
 
     private static void buildTransmuteBranch(BuildBranchesEvent event) {
-        NodeState state = event.getCanvas().screen().getMenu().isEnchantmentAvailable(EnchantmentUtil.getStoredEnchantment(event.getStack())) ?
+        NodeState state = event.getCanvas().screen().getMenu().isEnchantmentAvailable(EnchantmentUtil.getStoredEnchantment(event.getStack(), event.getCanvas().screen().registryAccess())) ?
                 NodeState.UNOBTAINED : NodeState.LOCKED;
         if(EnchantmentUtil.isReplicated(event.getStack())) state = NodeState.ALERT;
 
@@ -238,10 +232,9 @@ public class BranchFactory {
         List<Holder<Enchantment>> applicableEnchantments = new ArrayList<>();
 
         for(Holder<Enchantment> enchantment : allEnchantments) {
-            Set<Holder<Enchantment>> itemEnchantments = new HashSet<>(stack.getTagEnchantments().keySet());
-            itemEnchantments.remove(enchantment);
-            if(!EnchantmentHelper.isEnchantmentCompatible(itemEnchantments, enchantment)) continue;
-            if(stack.supportsEnchantment(enchantment)) applicableEnchantments.add(enchantment);
+            if(!EnchantmentApi.isCompatible(stack, enchantment)) continue;
+
+            if(EnchantmentApi.supportsEnchantment(stack, enchantment)) applicableEnchantments.add(enchantment);
         }
         return applicableEnchantments;
     }

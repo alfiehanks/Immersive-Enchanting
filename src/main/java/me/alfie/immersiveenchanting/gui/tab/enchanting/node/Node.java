@@ -120,7 +120,6 @@ public class Node extends CanvasRenderable {
         return parentBranch;
     }
 
-
     @Override
     public void render(GuiGraphicsX gx, MousePos mousePos) {
         setScaleKeepPos(BranchManager.getNodeBranchScale(), state.getSpriteForTier(tier));
@@ -137,7 +136,6 @@ public class Node extends CanvasRenderable {
             }
         }
 
-
         if(canvas().screen().tooltipManager().isActiveTooltipFor(this)) return;
         blit(gx, state.getSpriteForTier(tier), canvas().getCurrentBrightness());
 
@@ -150,7 +148,6 @@ public class Node extends CanvasRenderable {
             }
 
         }
-
 
         if(getIcon() instanceof SpriteIcon sprite) {
             blit(gx, sprite.id(), 16, 16, 4, 4, canvas().getCurrentBrightness());

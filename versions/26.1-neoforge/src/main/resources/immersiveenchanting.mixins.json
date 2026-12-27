@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.alfie.immersiveenchanting.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EnchantingTableBlockEntityMixin",
+    "EnchantingTableBlockMixin",
+    "ItemStackMixin",
+    "VillagerTradeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

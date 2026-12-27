@@ -3,15 +3,14 @@ package me.alfie.immersiveenchanting.gui.tab.enchanting.tooltip;
 import me.alfie.alfinolib.gui.util.GuiGraphicsApi;
 import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.config.ClientConfig;
-import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.Cost;
 import me.alfie.immersiveenchanting.datapack.enchantment_cost.codec.CostHolder;
+import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
 
 public class CostRenderer {
 
