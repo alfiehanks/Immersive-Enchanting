@@ -4,11 +4,11 @@ import me.alfie.alfinolib.enchantment.EnchantmentApi;
 import me.alfie.alfinolib.util.ResourceId;
 import me.alfie.immersiveenchanting.item.AncientBook;
 //? if >=1.21.1 {
-/*import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
+import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
 import me.alfie.immersiveenchanting.datacomponent.ReplicatedDataComponent;
-*///?} else {
-import net.minecraft.nbt.CompoundTag;
-//?}
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+*///?}
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -25,8 +25,8 @@ import javax.annotation.Nullable;
 public final class EnchantmentUtil {
 
     //? if <1.21.1 {
-    private static final String REPLICATED_NBT_TAG = "replicated";
-    //?}
+    /*private static final String REPLICATED_NBT_TAG = "replicated";
+    *///?}
 
     public static Holder<Enchantment> toHolder(ResourceId id, RegistryAccess access) {
         return access.lookupOrThrow(Registries.ENCHANTMENT)
@@ -64,8 +64,8 @@ public final class EnchantmentUtil {
 
     public static @Nullable Holder<Enchantment> getStoredEnchantment(ItemStack ancientBook, RegistryAccess registryAccess) {
         //? if <1.21.1 {
-        if(!(ancientBook.getItem() instanceof AncientBook)) return null;
-        //?}
+        /*if(!(ancientBook.getItem() instanceof AncientBook)) return null;
+        *///?}
         return EnchantmentApi.getStoredEnchantment(ancientBook);
     }
 
@@ -78,20 +78,20 @@ public final class EnchantmentUtil {
 
     public static void setReplicated(ItemStack ancientBook) {
         //? if >=1.21.1 {
-        /*ancientBook.set(ModDataComponents.REPLICATED, new ReplicatedDataComponent(true));
-        *///?} else {
-        ancientBook.getOrCreateTag().putBoolean(REPLICATED_NBT_TAG, true);
-        //?}
+        ancientBook.set(ModDataComponents.REPLICATED, new ReplicatedDataComponent(true));
+        //?} else {
+        /*ancientBook.getOrCreateTag().putBoolean(REPLICATED_NBT_TAG, true);
+        *///?}
     }
 
     public static boolean isReplicated(ItemStack ancientBook) {
         //? if >=1.21.1 {
-        /*ReplicatedDataComponent replicated = ancientBook.get(ModDataComponents.REPLICATED);
+        ReplicatedDataComponent replicated = ancientBook.get(ModDataComponents.REPLICATED);
         return replicated != null && replicated.isReplicated();
-        *///?} else {
-        CompoundTag tag = ancientBook.getTag();
+        //?} else {
+        /*CompoundTag tag = ancientBook.getTag();
         return tag != null && tag.getBoolean(REPLICATED_NBT_TAG);
-        //?}
+        *///?}
     }
 
     public static List<Holder<Enchantment>> getAllEnchantmentsInRegistry(HolderLookup.Provider lookup) {

@@ -1,10 +1,10 @@
 package me.alfie.immersiveenchanting.compat;
 
 //? if >=1.21.1 {
-/*import net.neoforged.fml.ModList;
-*///?} else {
-import net.minecraftforge.fml.ModList;
-//?}
+import net.neoforged.fml.ModList;
+//?} else {
+/*import net.minecraftforge.fml.ModList;
+*///?}
 
 public final class ModCompat {
 

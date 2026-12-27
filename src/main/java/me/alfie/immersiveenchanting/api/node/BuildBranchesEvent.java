@@ -5,10 +5,10 @@ import me.alfie.immersiveenchanting.gui.canvas.Canvas;
 import me.alfie.immersiveenchanting.gui.tab.enchanting.node.NodeBranch;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21.1 {
-/*import net.neoforged.bus.api.Event;
-*///?} else {
-import net.minecraftforge.eventbus.api.Event;
-//?}
+import net.neoforged.bus.api.Event;
+//?} else {
+/*import net.minecraftforge.eventbus.api.Event;
+*///?}
 
 import java.util.ArrayList;
 import java.util.List;

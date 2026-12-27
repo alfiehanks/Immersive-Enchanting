@@ -1,23 +1,23 @@
 package me.alfie.immersiveenchanting.loot;
 
 //? if 1.20.1 {
-import com.mojang.serialization.Codec;
-//?}
+/*import com.mojang.serialization.Codec;
+*///?}
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 //? if >=1.21.1 {
-/*import com.mojang.serialization.MapCodec;
-*///?}
+import com.mojang.serialization.MapCodec;
+//?}
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 //? if >=1.21.1 {
-/*import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
-*///?} else {
-import net.minecraftforge.common.loot.IGlobalLootModifier;
+//?} else {
+/*import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
-//?}
+*///?}
 
 /**
  * Loot modifier that removes enchanted books from loot when disabled in config.
@@ -25,12 +25,12 @@ import net.minecraftforge.common.loot.LootModifier;
 public class RemoveEnchantedBooksModifier extends LootModifier {
 
     //? if >=1.21.1 {
-    /*public static final MapCodec<RemoveEnchantedBooksModifier> CODEC = RecordCodecBuilder
+    public static final MapCodec<RemoveEnchantedBooksModifier> CODEC = RecordCodecBuilder
             .mapCodec(inst ->
-    *///?} else {
-    public static final Codec<RemoveEnchantedBooksModifier> CODEC = RecordCodecBuilder
+    //?} else {
+    /*public static final Codec<RemoveEnchantedBooksModifier> CODEC = RecordCodecBuilder
             .create(inst ->
-    //?}
+    *///?}
                     LootModifier.codecStart(inst).apply(inst, RemoveEnchantedBooksModifier::new));
 
     //? if 26.1.2 {
@@ -44,10 +44,10 @@ public class RemoveEnchantedBooksModifier extends LootModifier {
 
     @Override
     //? if >=1.21.1 {
-    /*public MapCodec<? extends IGlobalLootModifier> codec() {
-    *///?} else {
-    public Codec<? extends IGlobalLootModifier> codec() {
-    //?}
+    public MapCodec<? extends IGlobalLootModifier> codec() {
+    //?} else {
+    /*public Codec<? extends IGlobalLootModifier> codec() {
+    *///?}
         return CODEC;
     }
 

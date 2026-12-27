@@ -6,21 +6,21 @@ import com.mojang.logging.LogUtils;
 import me.alfie.immersiveenchanting.config.ClientConfig;
 import me.alfie.immersiveenchanting.config.ServerConfig;
 //? if >=1.21.1 {
-/*import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
-*///?}
+import me.alfie.immersiveenchanting.datacomponent.ModDataComponents;
+//?}
 import me.alfie.immersiveenchanting.event.ModEvents;
 import me.alfie.immersiveenchanting.gui.ModMenus;
 import me.alfie.immersiveenchanting.loot.ModGlobalLootModifiers;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.1 {
-/*import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
-*///?} else {
-import net.minecraftforge.api.distmarker.Dist;
+//?} else {
+/*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -29,7 +29,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.moddiscovery.ModInfo;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
-//?}
+*///?}
 import org.slf4j.Logger;
 
 @Mod(ImmersiveEnchanting.MODID)
@@ -39,27 +39,27 @@ public class ImmersiveEnchanting {
     public static final ModRegistry REGISTRY = new ModRegistry(MODID);
 
     //? if >=1.21.1 {
-    /*public ImmersiveEnchanting(IEventBus modEventBus, ModContainer modContainer) {
-    *///?} else {
-    public ImmersiveEnchanting(FMLJavaModLoadingContext context) {
+    public ImmersiveEnchanting(IEventBus modEventBus, ModContainer modContainer) {
+    //?} else {
+    /*public ImmersiveEnchanting(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
 
-    //?}
+    *///?}
         CommonSetup.init();
         REGISTRY.register(modEventBus);
 
         ModEvents.register(modEventBus);
         ModMenus.register(modEventBus);
         //? if >=1.21.1 {
-        /*ModDataComponents.register(modEventBus);
-        *///?}
+        ModDataComponents.register(modEventBus);
+        //?}
         ModGlobalLootModifiers.register(modEventBus);
 
         //? if >=1.21.1 {
-        /*modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG.build());
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG.build());
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.CONFIG.build());
-        *///?} else {
-        DistExecutor.unsafeRunWhenOn(
+        //?} else {
+        /*DistExecutor.unsafeRunWhenOn(
 
 Dist.CLIENT,
 
@@ -68,7 +68,7 @@ Dist.CLIENT,
 
         context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.CONFIG.build());
         context.registerConfig(ModConfig.Type.SERVER, ServerConfig.CONFIG.build());
-        //?}
+        *///?}
     }
 
     /**

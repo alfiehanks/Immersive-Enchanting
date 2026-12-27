@@ -69,7 +69,7 @@ public abstract class ItemStackMixin {
 }
 *///?} elif 1.21.1 {
 
-/*import me.alfie.immersiveenchanting.item.AncientBookTooltip;
+import me.alfie.immersiveenchanting.item.AncientBookTooltip;
 import me.alfie.immersiveenchanting.item.ModItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.DataComponentType;
@@ -84,7 +84,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.function.Consumer;
 
-/^*
+/**
  * Mixin that customizes tooltip rendering for {@link ItemStack}.
  *
  * <p>Overrides how stored enchantments are displayed for specific modded items,
@@ -94,11 +94,11 @@ import java.util.function.Consumer;
  * and optionally appends mod attribution and replication status.</p>
  *
  * <p>This is purely client-side presentation logic and does not modify item data.</p>
- ^/
+ */
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
 
-    /^*
+    /**
      * Overrides tooltip rendering for stored enchantments on ancient books.
      *
      * <p>When the item is an ancient book, the vanilla {@code STORED_ENCHANTMENTS}
@@ -116,7 +116,7 @@ public abstract class ItemStackMixin {
      * @param context tooltip rendering context
      * @param consumer output consumer for tooltip lines
      * @param flag tooltip visibility flags
-     ^/
+     */
     @Inject(
             method = "addToTooltip(Lnet/minecraft/core/component/DataComponentType;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V",
             at = @At("HEAD"),
@@ -136,4 +136,4 @@ public abstract class ItemStackMixin {
         }
     }
 }
-*///?}
+//?}

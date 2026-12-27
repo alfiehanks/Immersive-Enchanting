@@ -21,5 +21,8 @@ stonecutter {
         version '1.21.1-neoforge', '1.21.1'
         version '26.1-neoforge', '26.1'
         version '26.1.2-neoforge', '26.1.2'
+
+        // The version the code is committed in. "Reset active project" switches to it.
+        vcsVersion = '1.21.1-neoforge'
     }
 }

@@ -1,13 +1,13 @@
 package me.alfie.immersiveenchanting.api.description;
 
 //? if >=1.21.1 {
-/*import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
-*///?} else {
+//?} else {
 
-import net.minecraftforge.eventbus.api.Event;
+/*import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
-//?}
+*///?}
 
 import java.util.function.Consumer;
 

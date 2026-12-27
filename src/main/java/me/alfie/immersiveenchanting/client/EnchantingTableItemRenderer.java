@@ -30,11 +30,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 *///?} elif 1.21.1 {
-/*import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.phys.Vec3;
-*///?} else {
-import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
-//?}
+//?} else {
+/*import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
+*///?}
 
 /**
  * Block-entity renderer that draws the tool to enchant floating above the
@@ -61,12 +61,12 @@ public class EnchantingTableItemRenderer extends EnchantTableRenderer {
     //? if >=26.1 {
     /*public void submit(EnchantTableRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
     *///?} elif 1.21.1 {
-    /*public void render(EnchantingTableBlockEntity blockEntity, float partialTicks, PoseStack poseStack,
+    public void render(EnchantingTableBlockEntity blockEntity, float partialTicks, PoseStack poseStack,
                        MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
-    *///?} else {
-    public void render(EnchantmentTableBlockEntity blockEntity, float partialTicks, PoseStack poseStack,
+    //?} else {
+    /*public void render(EnchantmentTableBlockEntity blockEntity, float partialTicks, PoseStack poseStack,
                        MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
-    //?}
+    *///?}
         // Vanilla book first.
         //? if >=26.1 {
         /*super.submit(state, poseStack, submitNodeCollector, camera);
@@ -75,7 +75,7 @@ public class EnchantingTableItemRenderer extends EnchantTableRenderer {
         //?}
 
         //? if 1.21.1 {
-        /*if (!(blockEntity instanceof IEnchantingTableInventory inventory)) return;
+        if (!(blockEntity instanceof IEnchantingTableInventory inventory)) return;
 
         ItemStack tool = inventory.immersive$getItem(0);
         if (tool.isEmpty()) return;
@@ -99,8 +99,8 @@ public class EnchantingTableItemRenderer extends EnchantTableRenderer {
 
         // Bob: simple sine of the BE clock so the item floats up and down.
         float clock = blockEntity.time + partialTicks;
-        *///?} elif 1.20.1 {
-        if (!(blockEntity instanceof IEnchantingTableInventory inventory)) return;
+        //?} elif 1.20.1 {
+        /*if (!(blockEntity instanceof IEnchantingTableInventory inventory)) return;
 
         ItemStack tool = inventory.immersive$getItem(0);
         if (tool.isEmpty()) return;
@@ -124,7 +124,7 @@ public class EnchantingTableItemRenderer extends EnchantTableRenderer {
 
         // Bob: simple sine of the BE clock so the item floats up and down.
         float clock = blockEntity.time + partialTicks;
-        //?}
+        *///?}
         float bob = Mth.sin(clock / 20.0F) * 0.05F + 0.1F;
         //? if >=26.1 {
         /*float yLift = bob + 0.25F * openness - 0.15F * (1.0F - openness);

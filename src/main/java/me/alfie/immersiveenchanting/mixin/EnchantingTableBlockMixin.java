@@ -7,53 +7,53 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 //? if 1.20.1 {
-import net.minecraft.world.InteractionResult;
+/*import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
-//?}
+*///?}
 import net.minecraft.world.entity.player.Player;
 //? if >=1.21.1 {
-/*import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.EnchantingTableBlock;
-*///?} else {
-import net.minecraft.world.level.Level;
+//?} else {
+/*import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EnchantmentTableBlock;
-//?}
+*///?}
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 //? if >=1.21.1 {
-/*import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
-*///?}
+import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+//?}
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.1 {
-/*import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.MenuProvider;
-*///?}
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 //? if >=1.21.1 {
-/*import net.minecraft.world.SimpleMenuProvider;
-*///?} else {
-import org.spongepowered.asm.mixin.Mixin;
-//?}
+import net.minecraft.world.SimpleMenuProvider;
+//?} else {
+/*import org.spongepowered.asm.mixin.Mixin;
+*///?}
 import org.spongepowered.asm.mixin.injection.At;
 //? if 1.20.1 {
-import org.spongepowered.asm.mixin.injection.Inject;
-//?}
+/*import org.spongepowered.asm.mixin.injection.Inject;
+*///?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? if >=1.21.1 {
-/*import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.Mixin;
-*///?}
+//?}
 
 //? if >=1.21.1 {
-/*@Mixin(EnchantingTableBlock.class)
-*///?} else {
-@Mixin(EnchantmentTableBlock.class)
-//?}
+@Mixin(EnchantingTableBlock.class)
+//?} else {
+/*@Mixin(EnchantmentTableBlock.class)
+*///?}
 public abstract class EnchantingTableBlockMixin {
     //? if >=1.21.1 {
 
-    /*@Inject(method = "getMenuProvider(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/MenuProvider;",
+    @Inject(method = "getMenuProvider(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/MenuProvider;",
             at = @At("HEAD"), cancellable = true)
     private void immersiveenchanting$getMenuProvider(BlockState state, Level level, BlockPos pos, CallbackInfoReturnable<MenuProvider> cir) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -79,7 +79,7 @@ public abstract class EnchantingTableBlockMixin {
             BookshelfChecker.checkBookshelves(pos, level, serverPlayer);
         }
     }
-    *///?}
+    //?}
 
     @Inject(method = "isValidBookShelf", at = @At("HEAD"), cancellable = true)
     private static void immersiveenchanting$isValidBookShelf(Level level, BlockPos pos, BlockPos offset, CallbackInfoReturnable<Boolean> cir) {

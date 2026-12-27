@@ -3,17 +3,17 @@ package me.alfie.immersiveenchanting.compat;
 import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescCompat;
 import me.alfie.immersiveenchanting.compat.ench_desc.EnchDescConfig;
 //? if 1.21.1 {
-/*import net.enchant_limiter.api.LimitHelper;
-*///?}
+import net.enchant_limiter.api.LimitHelper;
+//?}
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 //? if >=1.21.1 {
-/*import net.neoforged.bus.api.IEventBus;
-*///?} else {
-import net.minecraftforge.eventbus.api.IEventBus;
-//?}
+import net.neoforged.bus.api.IEventBus;
+//?} else {
+/*import net.minecraftforge.eventbus.api.IEventBus;
+*///?}
 
 import java.util.function.Consumer;
 
@@ -46,15 +46,15 @@ public final class CompatHooks {
     public static final class EnchantLimiter {
         public static boolean canApplyEnchantment(ItemStack itemStack, Holder<Enchantment> enchantmentHolder) {
             //? if 1.21.1 {
-            /*if(!ModCompat.isModLoaded(ModCompat.Mods.ENCHANT_LIMITER)) return true;
+            if(!ModCompat.isModLoaded(ModCompat.Mods.ENCHANT_LIMITER)) return true;
 
             int limit = LimitHelper.getLimitCount(itemStack);
             boolean isAtLimit = itemStack.getTagEnchantments().keySet().size() >= limit;
             //can apply if not at limit or item already has this enchantment
             return !isAtLimit || itemStack.getTagEnchantments().keySet().contains(enchantmentHolder);
-            *///?} else {
-            return true;
-            //?}
+            //?} else {
+            /*return true;
+            *///?}
         }
     }
 }
