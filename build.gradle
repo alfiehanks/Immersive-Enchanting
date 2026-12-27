@@ -1,231 +1,264 @@
+// Stonecutter runs this script once for every version in settings.gradle, e.g. :1.20.1-forge.
+// Version specific values come from versions/<version>/gradle.properties, shared ones from gradle.properties.
+
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.107'
     id 'idea'
+
+    // Both come from ModDevGradle, only one is applied per version
+    id 'net.neoforged.moddev' version '2.0.147' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.147' apply false
 }
 
-tasks.named('wrapper', Wrapper).configure {
-    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
-    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
-    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
-    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
-    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
-    distributionType = Wrapper.DistributionType.BIN
-}
 
-version = mod_version
+// ---------- Version ----------
+
+// The loader is the end of the project name, e.g. 1.20.1-forge
+def loader = project.name.substring(project.name.lastIndexOf('-') + 1)
+if (!(loader in ['forge', 'neoforge'])) {
+    throw new GradleException("Version ${project.name} should end in -forge or -neoforge")
+}
+def isForge = loader == 'forge'
+
+// The Minecraft version, from settings.gradle
+def mcVersion = sc.current.version
+
+// The Java version Mojang ships to players
+def requiredJava =
+        sc.current.parsed.matches('>=26.1')   ? 25 :
+        sc.current.parsed.matches('>=1.20.5') ? 21 :
+                                                17
+
+// Forge uses ModDevGradle's legacyforge plugin, as ForgeGradle 6 doesn't run on Gradle 9
+apply plugin: isForge ? 'net.neoforged.moddev.legacyforge' : 'net.neoforged.moddev'
+def modDev = isForge ? legacyForge : neoForge
+
+
+// ---------- Dependencies per version ----------
+
+// Libraries the mod needs, on the classpath in every run
+def libraries = [
+        '1.21.1': [
+                'net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1', // Ponder 1.0.87
+        ],
+]
+
+// Mods with compatibility code. Compiled against, but only loaded in the devCompat runs.
+def compatMods = [
+        '1.21.1': [
+                'curse.maven:enchantment-descriptions-250419:8693034', // Enchantment Descriptions 21.1.11, needs Bookshelf and Prickle
+                'curse.maven:bookshelf-228525:7335846',
+                'curse.maven:prickle-1023259:6961457',
+                'curse.maven:enchant-limiter-1235635:7152638',         // Enchant Limiter (RPG Tweaks)
+                'curse.maven:jei-238222:7391682',                      // JEI
+                //'curse.maven:vein-mining-431611:5579900',            // Vein Mining, needs Rhino, KubeJS and MoreJS
+        ],
+]
+
+
+// ---------- Project ----------
+
 group = mod_group_id
+version = mod_version
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(requiredJava)
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// e.g. immersiveenchanting-6.0.1-neoforge-1.21.1.jar
+tasks.named('jar', Jar) {
+    archiveVersion = "${mod_version}-${loader}-${mcVersion}"
+}
 
 repositories {
-    maven { url "https://cursemaven.com" }
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
-    maven { url = "https://maven.createmod.net" }
-    // Add here additional repositories if required by some of the dependencies below.
+    mavenCentral()
+    maven { url = 'https://cursemaven.com' }
+    maven { url = 'https://maven.blamejared.com/' }
+    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+    maven { url = 'https://maven.createmod.net' }
 }
-
-base {
-    archivesName = mod_id
-}
-
-// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     main {
+        resources.srcDir 'src/generated/resources' // datagen output
     }
 
+    // Dev with AlfinoLib
     devMain {
-        //Dev with AlfinoLib
-        compileClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.output
-
-        compileClasspath += configurations.runtimeClasspath
-        runtimeClasspath += configurations.runtimeClasspath
+        compileClasspath += sourceSets.main.output + configurations.runtimeClasspath
+        runtimeClasspath += sourceSets.main.output + configurations.runtimeClasspath
     }
 
+    // Dev with AlfinoLib and all compatibility mods
     devCompat {
-        //Dev with all compatability mods
-        compileClasspath += sourceSets.devMain.output
-        runtimeClasspath += sourceSets.devMain.output
-
-        compileClasspath += configurations.runtimeClasspath
-        runtimeClasspath += configurations.runtimeClasspath
+        compileClasspath += sourceSets.devMain.output + configurations.runtimeClasspath
+        runtimeClasspath += sourceSets.devMain.output + configurations.runtimeClasspath
     }
-
-
 }
 
-neoForge {
-    // Specify the version of NeoForge to use.
-    version = project.neo_version
+// For dependencies only needed in dev runs. Unlike runtimeOnly, they aren't passed on to mods that depend on this one.
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
 
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
+
+// ---------- Minecraft ----------
+
+configure(modDev) {
+    version = isForge ? "${mcVersion}-${forge_version}" : neo_version
+
+    // Better parameter names, for versions that set parchment_mappings_version
+    if (project.hasProperty('parchment_mappings_version')) {
+        parchment {
+            mappingsVersion = parchment_mappings_version
+            minecraftVersion = parchment_minecraft_version
+        }
     }
 
     addModdingDependenciesTo(sourceSets.devMain)
     addModdingDependenciesTo(sourceSets.devCompat)
 
     runs {
+        configureEach {
+            ideFolderName = project.name // Groups each version's runs in IntelliJ
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty "${loader}.enabledGameTestNamespaces", mod_id
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+
         devClient {
             client()
-
-            ideName = "ClientDev (Main)"
+            ideName = "${project.name} ClientDev (Main)"
             sourceSet = sourceSets.devMain
-
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+
         devCompatClient {
             client()
-
-            ideName = "ClientDev (Compat)"
+            ideName = "${project.name} ClientDev (Compat)"
             sourceSet = sourceSets.devCompat
-
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         devServer {
             server()
-
-            ideName = "ServerDev (Main)"
+            ideName = "${project.name} ServerDev (Main)"
             sourceSet = sourceSets.devMain
-
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
+
         devCompatServer {
             server()
-
-            ideName = "ServerDev (Compat)"
+            ideName = "${project.name} ServerDev (Compat)"
             sourceSet = sourceSets.devCompat
-
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        /* -- Unused --
-        // This run config launches GameTestServer and runs all registered gametests, then exits.
-        // By default, the server will crash when no gametests are provided.
-        // The gametest system is also enabled by default for other run configs under the /test command.
-        gameTestServer {
-            type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        data {
-            data()
-
-            // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
-            // gameDirectory = project.file('run-data')
-
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-         */
-
-        // applies to all the run configs above
-        configureEach {
-            // Recommended logging data for a userdev environment
-            // The markers can be added/remove as needed separated by commas.
-            // "SCAN": For mods scan.
-            // "REGISTRIES": For firing of registry events.
-            // "REGISTRYDUMP": For getting the contents of all registries.
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-
-            // Recommended logging level for the console
-            // You can set various levels here.
-            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            logLevel = org.slf4j.event.Level.DEBUG
         }
     }
 
     mods {
         "${mod_id}" {
-            sourceSet(sourceSets.main)
-            sourceSet(sourceSets.devMain)
-            sourceSet(sourceSets.devCompat)
+            sourceSet sourceSets.main
+            sourceSet sourceSets.devMain
+            sourceSet sourceSets.devCompat
         }
     }
 }
 
-// Include resources generated by data generators.
-sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-// Sets up a dependency configuration called 'localRuntime'.
-// This configuration should be used instead of 'runtimeOnly' to declare
-// a dependency that will be present for runtime testing but that is
-// "optional", meaning it will not be pulled by dependents of this mod.
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
+// ---------- Dependencies ----------
+
+// On Forge, mods from CurseForge are obfuscated, so they go through ModDevGradle's remapping configurations
+def modCompileOnly = isForge ? 'modCompileOnly' : 'compileOnly'
+def modImplementation = isForge ? 'modImplementation' : 'implementation'
+def modDevMain = isForge ? obfuscation.createRemappingConfiguration(configurations.devMainImplementation).name : 'devMainImplementation'
+def modDevCompat = isForge ? obfuscation.createRemappingConfiguration(configurations.devCompatImplementation).name : 'devCompatImplementation'
 
 dependencies {
-    //1. Use compileOnly for dependencies on build - not shipped with this mod's JAR
-    //2. Use devMainImplementation for base mod testing with AlfinoLib
-    //3. Use devCompatImplementation for testing mod compats
+    // AlfinoLib: compiled against, and loaded in every dev run
+    def alfinoLib = "curse.maven:alfinolib-1554698:${alfinolib_file}"
+    add modCompileOnly, alfinoLib
+    add modDevMain, alfinoLib
+    add modDevCompat, alfinoLib
 
-    //--Alfino Lib--
-    compileOnly "curse.maven:alfinolib-1554698:8596074" //1.2.0
-    devMainImplementation "curse.maven:alfinolib-1554698:8596074" //1.2.0
-    devCompatImplementation "curse.maven:alfinolib-1554698:8596074"
+    libraries.getOrDefault(mcVersion, []).each { add modImplementation, it }
 
-    //--Ponder--
-    implementation "net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1" //Ponder library 1.0.87 for MC 1.21.1
-
-
-    //--Enchantment Descriptions [+Bookshelf, Prickle]--
-    compileOnly "curse.maven:enchantment-descriptions-250419:8693034" //21.1.11
-    devCompatImplementation "curse.maven:enchantment-descriptions-250419:8693034" //21.1.11
-    compileOnly "curse.maven:bookshelf-228525:7335846"
-    devCompatImplementation "curse.maven:bookshelf-228525:7335846"
-    compileOnly "curse.maven:prickle-1023259:6961457"
-    devCompatImplementation "curse.maven:prickle-1023259:6961457"
-
-    //--Enchant Limiter (RPG Tweaks)--
-    compileOnly "curse.maven:enchant-limiter-1235635:7152638"
-    devCompatImplementation "curse.maven:enchant-limiter-1235635:7152638"
-
-    //--JEI--
-    compileOnly "curse.maven:jei-238222:7391682"
-    devCompatImplementation "curse.maven:jei-238222:7391682"
-
-    //--Vein Mining--
-    //compileOnly "curse.maven:vein-mining-431611:5579900"
-    //devCompatImplementation "curse.maven:vein-mining-431611:5579900"
-    //implementation "curse.maven:rhino-416294:8218748"
-    //implementation "curse.maven:kubejs-238086:8083208"
-    //implementation "curse.maven:morejs-666198:7103440"
+    compatMods.getOrDefault(mcVersion, []).each {
+        add modCompileOnly, it
+        add modDevCompat, it
+    }
 }
 
-// This block of code expands all declared replace properties in the specified resource targets.
-// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
-var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
-    var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from "src/main/templates"
-    into "build/generated/sources/modMetadata"
-}
-// Include the output of "generateModMetadata" as an input directory for the build
-// this works with both building through Gradle and the IDE.
-sourceSets.main.resources.srcDir generateModMetadata
-// To avoid having to run "generateModMetadata" manually, make it run on every project reload
-neoForge.ideSyncTask generateModMetadata
+// Forge needs the mixins set up in the build, and MixinExtras bundled in the jar. NeoForge includes both.
+if (isForge) {
+    mixin {
+        add sourceSets.main, "${mod_id}.mixins.refmap.json"
+        config "${mod_id}.mixins.json"
+    }
 
-// Example configuration to allow publishing using the maven-publish plugin
+    dependencies {
+        annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+        compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.4'))
+        jarJar(implementation('io.github.llamalad7:mixinextras-forge:0.5.4')) {
+            version {
+                strictly '[0.5.4,)'
+                prefer '0.5.4'
+            }
+        }
+    }
+}
+
+
+// ---------- mods.toml ----------
+
+// Filled into the mods.toml with ${name}. Only the properties this version has, as Forge and NeoForge use different ones.
+def replaceProperties = [
+        'minecraft_version_range', 'loader_version_range',
+        'neo_version', 'forge_version', 'forge_version_range',
+        'mod_id', 'mod_name', 'mod_license', 'mod_version', 'mod_authors', 'mod_description',
+].findAll { project.hasProperty(it) }
+ .collectEntries { [it, project.property(it)] } + [minecraft_version: mcVersion]
+
+if (isForge) {
+    // Forge reads META-INF/mods.toml from the resources
+    tasks.named('processResources', ProcessResources) {
+        inputs.properties replaceProperties
+        filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+            expand replaceProperties
+        }
+    }
+
+    tasks.named('jar', Jar) {
+        manifest.attributes(
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+        )
+    }
+} else {
+    // NeoForge reads META-INF/neoforge.mods.toml, generated from the templates.
+    // A version's own versions/<version>/src/main/templates is used over the shared src/main/templates.
+    def templates = file('src/main/templates').isDirectory() ? file('src/main/templates') : rootProject.file('src/main/templates')
+
+    def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+        inputs.properties replaceProperties
+        expand replaceProperties
+        from templates
+        into 'build/generated/sources/modMetadata'
+    }
+
+    sourceSets.main.resources.srcDir generateModMetadata
+    modDev.ideSyncTask generateModMetadata // Regenerate on every IDE sync
+}
+
+
+// ---------- Publishing ----------
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
@@ -233,20 +266,33 @@ publishing {
         }
     }
     repositories {
-        maven {
-            url "file://${project.projectDir}/repo"
-        }
+        maven { url "file://${projectDir}/repo" }
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
 
-// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+// ---------- IntelliJ ----------
+
+// IntelliJ doesn't download sources and javadoc for dependencies by itself
 idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// IntelliJ names the module of 1.21.1-neoforge "Immersive-Enchanting.1_21_1-neoforge.main", but ModDevGradle's run
+// configurations keep the dots, so IntelliJ can't find the module ("Module not specified"). Point them at the right one.
+// ModDevGradle adds the runs in afterEvaluate, so this waits until every project is evaluated.
+if (System.getProperty('idea.sync.active') == 'true') {
+    gradle.projectsEvaluated {
+        def wrongModule = "${rootProject.name}.${project.name}."
+        def rightModule = "${rootProject.name}.${project.name.replace('.', '_')}."
+
+        rootProject.idea.project.settings.runConfigurations.each { run ->
+            if (run.hasProperty('moduleName') && run.moduleName?.startsWith(wrongModule)) {
+                run.moduleName = rightModule + run.moduleName.substring(wrongModule.length())
+            }
+        }
     }
 }
