@@ -53,16 +53,21 @@ def modDev = isForge ? legacyForge : neoForge
 // Libraries the mod needs, on the classpath in every run
 def libraries = [
         '1.21.1': [
-                'net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1', // Ponder 1.0.87
+                [
+                        dependency: 'net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1',
+                        range: '[1.0.87, 1.1)'
+                ],
         ],
-
         '1.20.1': [
-                'net.createmod.ponder:Ponder-Forge-1.20.1:1.0.92',
-                'dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.0-215', // Required by Ponder
+                [
+                        dependency: 'net.createmod.ponder:Ponder-Forge-1.20.1:1.0.92',
+                        range: '[1.0.92, 1.1)'
+                ],
+                [
+                        dependency: 'dev.engine-room.flywheel:flywheel-forge-1.20.1:1.0.0-215',
+                        range: '[1.0.0-215, 1.0.1)'
+                ],
         ],
-
-        // No Ponder on 26.1: it has no 26.1 build, and on 26.1.2 Catnip breaks joining worlds
-        // (its /catnip config command uses argument types it never registers, in 1.0.50 to 1.0.52).
 ]
 
 // Mods with compatibility code. Compiled against, but only loaded in the devCompat runs.
@@ -233,7 +238,13 @@ dependencies {
     add modDevMain, alfinoLib
     add modDevCompat, alfinoLib
 
-    libraries.getOrDefault(mcVersion, []).each { add modImplementation, it }
+    libraries.getOrDefault(mcVersion, []).each { library ->
+        jarJar(implementation(library.dependency)) {
+            version {
+                strictly library.range
+            }
+        }
+    }
 
     compatMods.getOrDefault(mcVersion, []).each {
         add modCompileOnly, it
@@ -257,6 +268,8 @@ if (isForge) {
                 prefer '0.5.4'
             }
         }
+
+
     }
 }
 

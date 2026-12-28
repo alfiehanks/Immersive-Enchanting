@@ -41,13 +41,17 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and upload to CurseForge and Modrinth
+      # Every version is built first, so nothing is uploaded unless they all build
+      - name: Build
+        run: ./gradlew build -Pmod_version=${{ steps.version.outputs.version }} -Palfinolib_local=false
+
+      - name: Upload to CurseForge and Modrinth
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CHANGELOG: ${{ github.event.release.body }}
           RELEASE_TYPE: ${{ github.event.release.prerelease && 'beta' || 'release' }}
-        run: ./gradlew build publishMods -Pmod_version=${{ steps.version.outputs.version }} -Palfinolib_local=false
+        run: ./gradlew publishMods -Pmod_version=${{ steps.version.outputs.version }} -Palfinolib_local=false
 
       - name: Attach the jars to the GitHub release
         env:
