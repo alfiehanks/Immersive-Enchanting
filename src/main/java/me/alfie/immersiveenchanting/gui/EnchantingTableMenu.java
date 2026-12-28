@@ -141,12 +141,7 @@ public class EnchantingTableMenu extends AbstractContainerMenu {
      */
     private void buildSlots(Inventory playerInventory) {
         //Tool slot
-        this.addSlot(new Slot(this.container, Slots.TOOL.id(), 233, 141) {
-            @Override
-            public int getMaxStackSize() {
-                return 1;
-            }
-        });
+        this.addSlot(new ToolSlot(this.container, Slots.TOOL.id(), 233, 141));
 
         //Enchanting fuel slot
         this.addSlot(new Slot(this.container, Slots.ENCHANTING_FUEL.id(), 233, 199));
@@ -348,5 +343,21 @@ public class EnchantingTableMenu extends AbstractContainerMenu {
      */
     public boolean isEnchantmentAvailable(Holder<Enchantment> enchantmentHolder) {
         return getAvailableEnchantments().contains(enchantmentHolder);
+    }
+
+    /**
+     * The tool slot, which holds one item.
+     * <br>A named class rather than an anonymous one: javac copies an anonymous class's constructor parameters from
+     * Slot, and their names in Forge 1.20.1's mapped Minecraft can clash, which fails to compile.
+     */
+    private static class ToolSlot extends Slot {
+        ToolSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
     }
 }
