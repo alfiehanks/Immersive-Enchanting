@@ -57,6 +57,10 @@ def libraries = [
                         dependency: 'net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1',
                         range: '[1.0.87, 1.1)'
                 ],
+                [
+                        dependency: 'dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.7',
+                        range: '[1.0.0, 2.0)'
+                ],
         ],
         '1.20.1': [
                 [
