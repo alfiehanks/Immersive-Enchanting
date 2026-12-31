@@ -61,10 +61,14 @@ public record TransmutePacket() implements NetworkPacket<TransmutePacket> {
         allEnchantments.removeIf(holder ->
                 availableEnchantments.stream().anyMatch(av -> av.value().equals(holder.value())));
         if(allEnchantments.isEmpty()) allEnchantments = CostRegistry.server().getAllEnabledEnchantmentHolders();
+        if(allEnchantments.isEmpty()) return;
 
         RandomSource random = level.getRandom();
         int randomIndex = random.nextInt(allEnchantments.size());
-        Holder<Enchantment> newEnchantment = allEnchantments.get(randomIndex);
+        Holder<Enchantment> newEnchantment = EnchantmentUtil.resolveHolder(
+                allEnchantments.get(randomIndex), level.registryAccess())
+                .orElse(null);
+        if(newEnchantment == null) return;
         Holder<Enchantment> oldEnchantment = EnchantmentUtil.getStoredEnchantment(ancientBookStack, level.registryAccess());
 
         if(CostHelper.canTransmute(menu, oldEnchantment, player)) {
