@@ -144,7 +144,7 @@ public class CostRegistry {
      * while remaining enabled for normal enchanting.
      */
     public List<Holder<Enchantment>> getAllTransmutableEnchantmentHolders() {
-        List<Holder<Enchantment>> result = getAllEnchantmentHolders();
+        List<Holder<Enchantment>> result = getAllEnabledEnchantmentHolders();
         result.removeIf(holder -> !get(holder).isTransmutable());
         return result;
     }
