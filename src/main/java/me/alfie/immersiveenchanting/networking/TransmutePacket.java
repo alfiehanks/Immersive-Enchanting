@@ -61,15 +61,16 @@ public record TransmutePacket() implements NetworkPacket<TransmutePacket> {
 
         ItemStack ancientBookStack = menu.getToolSlot().getItem();
         List<Holder<Enchantment>> availableEnchantments = menu.getAvailableEnchantments();
-        List<Holder<Enchantment>> allEnchantments = CostRegistry.server().getAllTransmutableEnchantmentHolders();
+        List<Holder<Enchantment>> allTransmutableEnchantments = CostRegistry.server().getAllTransmutableEnchantmentHolders();
+        if(allTransmutableEnchantments.isEmpty()) return;
 
-        allEnchantments.removeIf(holder ->
+        allTransmutableEnchantments.removeIf(holder ->
                 availableEnchantments.stream().anyMatch(av -> av.value().equals(holder.value())));
-        if(allEnchantments.isEmpty()) allEnchantments = CostRegistry.server().getAllTransmutableEnchantmentHolders();
+        if(allTransmutableEnchantments.isEmpty()) allTransmutableEnchantments = CostRegistry.server().getAllTransmutableEnchantmentHolders();
 
         RandomSource random = level.getRandom();
-        int randomIndex = random.nextInt(allEnchantments.size());
-        Holder<Enchantment> newEnchantment = allEnchantments.get(randomIndex);
+        int randomIndex = random.nextInt(allTransmutableEnchantments.size());
+        Holder<Enchantment> newEnchantment = allTransmutableEnchantments.get(randomIndex);
         Holder<Enchantment> oldEnchantment = EnchantmentUtil.getStoredEnchantment(ancientBookStack);
 
         if(CostHelper.canTransmute(menu, oldEnchantment, player)) {
