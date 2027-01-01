@@ -9,11 +9,13 @@ import me.alfie.immersiveenchanting.datapack.enchantment_cost.CostRegistry;
 import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Structure processor that fills chiseled bookshelves with loot-defined items.
@@ -75,7 +78,7 @@ public class FillChiseledBookshelfProcessor extends ModStructureProcessor {
             if(block.state().is(Blocks.CHISELED_BOOKSHELF)) {
                 final int slots = 6;
                 for (int slot = 0; slot < slots; slot++) {
-                    ItemStack stack = rollLootForSlot(level.getRandom());
+                    ItemStack stack = rollLootForSlot(level.getRandom(), level.registryAccess());
                     block = setBookshelfItem(slot, stack, block, level.registryAccess());
                 }
             }
@@ -129,7 +132,7 @@ public class FillChiseledBookshelfProcessor extends ModStructureProcessor {
      * @param random random source for loot generation
      * @return generated item stack, or empty if roll fails
      */
-    private ItemStack rollLootForSlot(RandomSource random) {
+    private ItemStack rollLootForSlot(RandomSource random, RegistryAccess registryAccess) {
         ChiseledBookshelfLootEntry lootEntry = simpleLootTable.get(random.nextInt(simpleLootTable.size()));
 
         float chance = lootEntry.chancePerSlot();
@@ -137,8 +140,16 @@ public class FillChiseledBookshelfProcessor extends ModStructureProcessor {
 
         if(roll < chance) {
             ItemStack stack = new ItemStack(lootEntry.item(), 1);
-            if(stack.is(ModItems.ANCIENT_BOOK.get())) EnchantmentUtil.setStoredEnchantment(stack,
-                    CostRegistry.server().getRandomEnchantment(random));
+            if(stack.is(ModItems.ANCIENT_BOOK.get())) {
+                List<Holder<Enchantment>> enabled = CostRegistry.server().getAllEnabledEnchantmentHolders();
+                if(enabled.isEmpty()) return ItemStack.EMPTY;
+
+                Optional<Holder<Enchantment>> resolved = EnchantmentUtil.resolveHolder(
+                        enabled.get(random.nextInt(enabled.size())), registryAccess);
+                if(resolved.isEmpty()) return ItemStack.EMPTY;
+
+                EnchantmentUtil.setStoredEnchantment(stack, resolved.get());
+            }
 
             return stack;
         }

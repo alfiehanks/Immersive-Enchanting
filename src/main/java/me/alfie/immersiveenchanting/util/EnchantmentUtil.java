@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 
 public final class EnchantmentUtil {
@@ -36,6 +37,17 @@ public final class EnchantmentUtil {
 
     public static Holder<Enchantment> toHolder(ResourceKey<Enchantment> enchantmentKey, RegistryAccess access) {
         return toHolder(ResourceId.of(enchantmentKey), access);
+    }
+
+    public static Optional<Holder<Enchantment>> resolveHolder(ResourceKey<Enchantment> enchantmentKey, RegistryAccess access) {
+        return access.lookupOrThrow(Registries.ENCHANTMENT)
+                .get(enchantmentKey)
+                .<Holder<Enchantment>>map(holder -> holder);
+    }
+
+    public static Optional<Holder<Enchantment>> resolveHolder(Holder<Enchantment> enchantmentHolder, RegistryAccess access) {
+        return enchantmentHolder.unwrapKey()
+                .flatMap(key -> resolveHolder(key, access));
     }
 
     public static ResourceId toId(Holder<Enchantment> enchantmentHolder) {

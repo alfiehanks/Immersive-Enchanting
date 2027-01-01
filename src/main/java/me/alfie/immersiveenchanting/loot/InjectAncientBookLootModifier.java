@@ -6,13 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.MapCodec;
 //?}
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-//? if >=1.21.1 {
-import net.minecraft.core.Holder;
-//?} else {
-/*import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-*///?}
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -40,27 +35,19 @@ public class InjectAncientBookLootModifier extends LootModifier {
     *///?}
                     LootModifier.codecStart(instance).and(
                             instance.group(
-                                    //? if >=1.21.1 {
                                     Codec.STRING.fieldOf("mode")
                                             .forGetter(e -> e.mode),
-                                    //?} else {
-                                    /*Codec.STRING.fieldOf("mode").forGetter(e -> e.mode),
-                                    *///?}
 
-                                    //? if >=1.21.1 {
-                                    Enchantment.CODEC
+                                    ResourceKey.codec(Registries.ENCHANTMENT)
                                             .listOf()
-                                    //?} else {
-                                    /*ResourceKey.codec(Registries.ENCHANTMENT).listOf()
-                                    *///?}
                                             .optionalFieldOf("enchantments")
                                             .forGetter(e -> Optional.ofNullable(e.enchantments)),
 
                                     Codec.INT.fieldOf("min_rolls")
                                             .forGetter(e -> e.minRolls),
 
-                                    Codec.INT.fieldOf("max_rolls").
-                                            forGetter(e -> e.maxRolls)
+                                    Codec.INT.fieldOf("max_rolls")
+                                            .forGetter(e -> e.maxRolls)
                             )
                     ).apply(instance, InjectAncientBookLootModifier::new)
             );
@@ -74,11 +61,7 @@ public class InjectAncientBookLootModifier extends LootModifier {
     }
 
     private final String mode;
-    //? if >=1.21.1 {
-    private final List<Holder<Enchantment>> enchantments;
-    //?} else {
-    /*private final List<ResourceKey<Enchantment>> enchantments;
-    *///?}
+    private final List<ResourceKey<Enchantment>> enchantments;
     private final int minRolls;
     private final int maxRolls;
 
@@ -87,12 +70,8 @@ public class InjectAncientBookLootModifier extends LootModifier {
                                             /*int priority,
                                             *///?}
                                             String mode,
-                                            //? if >=1.21.1 {
-                                            Optional<List<Holder<Enchantment>>> enchantments,
+                                            Optional<List<ResourceKey<Enchantment>>> enchantments,
                                             int minRolls,
-                                            //?} else {
-                                            /*Optional<List<ResourceKey<Enchantment>>> enchantments,                                            int minRolls,
-                                            *///?}
                                             int maxRolls) {
         //? if 26.1.2 {
         /*super(conditionsIn, 0);
@@ -107,11 +86,15 @@ public class InjectAncientBookLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(@NotNull ObjectArrayList<ItemStack> generatedLoot, @NotNull LootContext context) {
-        //? if >=1.21.1 {
-        AncientBookLoot.addAncientBooks(generatedLoot, context.getRandom(), mode, enchantments, minRolls, maxRolls);
-        //?} else {
-        /*AncientBookLoot.addAncientBooks(generatedLoot, context.getRandom(), mode, EnchantmentUtil.toHolders(enchantments, context.getLevel().registryAccess()), minRolls, maxRolls);
-        *///?}
+        AncientBookLoot.addAncientBooks(
+                generatedLoot,
+                context.getRandom(),
+                context.getLevel().registryAccess(),
+                mode,
+                enchantments,
+                minRolls,
+                maxRolls
+        );
         return generatedLoot;
     }
 

@@ -67,6 +67,7 @@ public class CostRegistry {
     }
 
     public void resolveEnchantmentHolders(HolderLookup.Provider lookup) {
+        ENCHANTMENT_HOLDER_REGISTRY.clear();
         HolderLookup.RegistryLookup<Enchantment> registry = lookup.lookupOrThrow(Registries.ENCHANTMENT);
 
         for (ResourceId id : getAllEnchantmentIds()) {

@@ -6,11 +6,14 @@ import me.alfie.immersiveenchanting.item.ModItems;
 import me.alfie.immersiveenchanting.util.EnchantmentUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public enum GiveRandomAncientBookCommand implements ModCommand {
     COMMAND;
@@ -25,10 +28,15 @@ public enum GiveRandomAncientBookCommand implements ModCommand {
                         context -> {
                             Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "target");
                             for(ServerPlayer player : players) {
+                                if(CostRegistry.server().getAllEnabledEnchantmentHolders().isEmpty()) break;
+
+                                Optional<Holder<Enchantment>> resolved = EnchantmentUtil.resolveHolder(
+                                        CostRegistry.server().getRandomEnchantment(context.getSource().getLevel().getRandom()),
+                                        context.getSource().getLevel().registryAccess());
+                                if(resolved.isEmpty()) continue;
+
                                 ItemStack ancientBook = new ItemStack(ModItems.ANCIENT_BOOK.get(), 1);
-                                EnchantmentUtil.setStoredEnchantment(
-                                        ancientBook,
-                                        CostRegistry.server().getRandomEnchantment(context.getSource().getLevel().getRandom()));
+                                EnchantmentUtil.setStoredEnchantment(ancientBook, resolved.get());
                                 player.getInventory().add(ancientBook);
                             }
 
